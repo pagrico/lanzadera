@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accesos directos al mantener pulsado el icono (y arrastrables a la pantalla de inicio). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="menu_rapido"
+        android:enabled="true"
+        android:icon="@mipmap/ic_sc_quick"
+        android:shortcutShortLabel="@string/atajo_menu_rapido"
+        android:shortcutLongLabel="@string/atajo_menu_rapido_largo">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="es.lanzadera.movil"
+            android:targetClass="com.example.lanzadera_movil.QuickMenuActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="raton"
+        android:enabled="true"
+        android:icon="@mipmap/ic_sc_mouse"
+        android:shortcutShortLabel="@string/atajo_raton"
+        android:shortcutLongLabel="@string/atajo_raton_largo">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="es.lanzadera.movil"
+            android:targetClass="com.example.lanzadera_movil.MainActivity">
+            <extra android:name="pestana" android:value="raton" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="sistema"
+        android:enabled="true"
+        android:icon="@mipmap/ic_sc_system"
+        android:shortcutShortLabel="@string/atajo_sistema"
+        android:shortcutLongLabel="@string/atajo_sistema_largo">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="es.lanzadera.movil"
+            android:targetClass="com.example.lanzadera_movil.MainActivity">
+            <extra android:name="pestana" android:value="sistema" />
+        </intent>
+    </shortcut>
+</shortcuts>

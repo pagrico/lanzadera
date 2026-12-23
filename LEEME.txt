@@ -1,0 +1,458 @@
+LANZADERA  ·  versión 3.1
+============================
+
+Centro de juegos, multimedia y modos de pantalla para el PC que se maneja
+igual con ratón, teclado o mando de Xbox.
+
+NOVEDAD 3.1: ACTUALIZACIONES CON UN BOTÓN
+  · Ajustes › Actualizaciones: Lanzadera mira si hay una versión nueva, te
+    enseña qué trae y la instala con «Actualizar ahora». Se cierra, se
+    cambia y vuelve a abrirse sola, con tu biblioteca y tus ajustes.
+  · Busca sola al abrirse y dos veces al día (se puede apagar). Cuando hay
+    una versión nueva aparece «Actualizar» arriba; no descarga ni instala
+    nada hasta que lo pides.
+  · Las versiones se publican en https://github.com/pagrico/lanzadera y
+    cada descarga se comprueba antes de instalarla.
+  · La app del móvil se actualiza a mano, con el .apk de esa misma página.
+
+NOVEDAD 3.0: LANZADERA, DE NUEVO
+  · Inicio a pantalla completa: al moverte por «Seguir jugando», el fondo,
+    el logotipo, los datos y el color de toda la interfaz cambian con cada
+    juego. Debajo, el estado del PC (pantallas, sonido, mando y uso de
+    GPU, CPU y memoria), Multimedia y los juegos sin estrenar.
+  · Ficha de cada juego (botón «Ver ficha», L3 o Ctrl+I): tráiler,
+    capturas, logros de Steam con su dificultad, tiempo jugado, últimas
+    partidas, lo que ocupa en el disco, tus notas y datos del juego. Si el
+    juego no es de Steam, busca su ficha por el nombre; si se equivoca,
+    «No es este juego» te deja elegir otro.
+  · Actividad (pestaña nueva, tecla 6): horas de la semana, racha de días,
+    últimos 14 días, calendario de medio año, los que más juegas y tus
+    últimos logros.
+  · El tiempo se cuenta en muchos más juegos: también los de Steam, Epic y
+    Ubisoft, y los de Steam que abras desde el propio Steam. Las horas que
+    Steam ya tenía guardadas en este PC se suman solas.
+  · «Jugando ahora»: arriba aparece el juego abierto y cuánto llevas; púlsalo
+    para volver a él.
+  · Buscador de todo (View, Ctrl+K o /): juegos, servicios, modos de
+    pantalla, ajustes y acciones.
+  · «Elige por mí»: una ruleta que decide a qué jugar.
+  · Colecciones: agrupa juegos (Pendientes, Terminados o las que crees) y
+    fíltralos en Juegos. Está en Opciones › Colecciones.
+  · Los juegos cuya carpeta ya no existe salen en gris con «No está en este
+    PC», y hay un filtro para verlos juntos.
+  · Modo ambiente: si no tocas nada en 5 minutos, tus juegos pasan a
+    pantalla completa con el reloj. Se cambia o se apaga en Ajustes ›
+    Apariencia › Movimiento, donde también se quitan las animaciones y los
+    tráileres de fondo.
+  · En una tele 4K todo se ve al mismo tamaño que en una pantalla 1080p.
+  · La tecla de Domótica pasa a ser la 7 y el filtro de la biblioteca,
+    Ctrl+F. Las copias de seguridad incluyen las partidas.
+
+NOVEDAD 2.13.2: OCULTAR DOMÓTICA
+  · Ajustes › General › Secciones › «Mostrar Domótica»: apágalo y la
+    pestaña desaparece (también de LB/RB y de la tecla 6). La cuenta de
+    Alexa sigue conectada por si la vuelves a mostrar.
+
+NOVEDAD 2.13.1: EL MÓVIL YA NO SE DESEMPAREJA AL APAGAR EL PC
+  · El PC guarda la lista de móviles de forma segura: la escribe a disco de
+    verdad (aunque se apague justo entonces), deja una copia (movil.json.bak)
+    y, si el archivo se dañara, no le dice a ningún móvil «no te conozco».
+  · Si hay dos Lanzaderas (instalada y portable), ya no se pisan la lista:
+    lo que empareja una lo reconoce la otra.
+  · El PC nunca le dice «no te conozco» a un móvil justo al arrancar (los
+    2 primeros minutos) ni si no encuentra la lista: contesta «inténtalo
+    luego», así ningún móvil (ni con la app antigua) se desempareja.
+  · La carpeta de datos se pide a Windows aunque Lanzadera arranque sin la
+    variable %APPDATA% (antes podía leer una lista vacía en otra carpeta).
+  · Registro: %APPDATA%\Lanzadera\movil-registro.txt apunta cada arranque y
+    cada vez que el PC no reconoce a un móvil, para saber qué ha pasado.
+  · App del móvil: ya no borra el PC al primer «no te conozco»; antes
+    comprueba que es el mismo PC y lo vuelve a intentar. Hay que recompilarla
+    con APK\compilar-apk.bat e instalarla encima.
+
+NOVEDAD 2.13: DOMÓTICA CON ALEXA
+  · Pestaña nueva «Domótica» (tecla 6): luces, enchufes, persianas, tele y
+    demás dispositivos de tu cuenta de Alexa, más tus rutinas.
+  · Conectar: Domótica › Conectar con Alexa. Se abre la página de Amazon
+    dentro de Lanzadera; inicia sesión (hace falta teclado) y vuelve sola.
+    Si Amazon da error, aparece «Probar el acceso alternativo».
+  · Mando: A enciende/apaga, Y ajusta brillo o posición de la persiana
+    (← → cambian), X abre más opciones (color, subir, bajar, parar…).
+  · «Decir a Alexa»: escribe cualquier orden y la ejecuta tu Echo, que es
+    quien contesta. Las rutinas también se lanzan en el Echo elegido en
+    «Altavoz».
+  · La contraseña se escribe en la página de Amazon: Lanzadera no la ve.
+    El acceso se guarda cifrado (alexa.dat) y solo vale para tu usuario de
+    Windows. Para quitarlo: Domótica › Cuenta › Desconectar y, en Amazon,
+    Gestionar contenido y dispositivos › Dispositivos.
+  · Usa la misma conexión que la app de Alexa, que no es oficial para
+    programas de PC: si Amazon la cambia, puede dejar de funcionar.
+
+NOVEDAD 2.12: MANDOS DE PLAYSTATION Y LANZADERA EN VENTANA POR MODO
+  · DualSense, DualSense Edge y DualShock 4 funcionan sin instalar nada,
+    por cable o Bluetooth: Cruz = A, Círculo = B, Cuadrado = X,
+    Triángulo = Y, L1/R1 = LB/RB, L2/R2 = LT/RT, Crear y panel táctil =
+    View, Options = Menú y PS = Guía (también abre el menú rápido). La
+    vibración solo funciona en mandos de Xbox.
+  · Editar modo › Lanzadera › «Cómo se queda Lanzadera en este modo»: no
+    cambiar, en una ventana o a pantalla completa. Por ejemplo, el modo
+    Ordenador la deja en ventana aunque estuviera a pantalla completa.
+  · «Abrir Lanzadera en una ventana» ahora sale de la pantalla completa.
+
+NOVEDAD 2.11: NUEVO ICONO
+  · Icono nuevo en el programa, el instalador, la bandeja, el menú rápido y
+    dentro de Lanzadera (arriba a la izquierda y en Ajustes).
+  · App del móvil: el icono nuevo está preparado; se aplica al volver a
+    compilarla con APK\compilar-apk.bat.
+
+NOVEDAD 2.10.2: CORREGIDO «QUITAR DE FAVORITOS»
+  · Quitar de favoritos (y «Mostrar» un elemento oculto) ya se refleja al
+    momento; antes se guardaba pero la estrella seguía puesta.
+
+NOVEDAD 2.10.1: MULTIMEDIA REDISEÑADA
+  · Cabecera con el número de servicios, webs, apps y favoritos y el último
+    que abriste; buscador grande y tarjetas más vistosas.
+  · «Añadir a Multimedia»: servicios populares en tarjetas con su color,
+    marcados con «Añadido» si ya los tienes, y debajo «Otra web» y
+    «Aplicación del PC».
+  · Corregido: el editor fallaba al elegir la sección Multimedia.
+
+NOVEDAD 2.10: JUEGOS Y «AÑADIR JUEGO» REDISEÑADOS
+  · Juegos: cabecera con el total de juegos, favoritos, plataformas y horas
+    jugadas; buscador grande; filtros por plataforma con su número.
+  · Añadir juegos: ventana nueva con «Importar los juegos instalados»
+    destacado y, debajo, las formas de añadir uno a mano (Steam, juego del
+    PC, plataformas, otro lanzador, juego web y servicios de vídeo).
+  · Editor del juego ordenado en bloques (qué es, datos, plataforma y
+    opciones), con iconos en cada tipo y los resultados de Steam con su
+    imagen de la tienda.
+
+NOVEDAD 2.9: INICIO REDISEÑADO
+  · Cabecera con saludo y fecha, el juego destacado en grande con sus datos
+    en cápsulas y botones Jugar / Opciones más grandes.
+  · Panel de estado: modo de pantalla activo, salida de sonido, mando
+    (conectado y batería) y tu biblioteca (juegos y horas jugadas); cada uno
+    abre su sección.
+  · «Seguir jugando» con tarjetas anchas (la última partida más grande),
+    tiempo jugado y botón de jugar; luego Favoritos, Multimedia, Modos de
+    pantalla y Biblioteca.
+
+NOVEDAD 2.8.1: PANTALLAS Y AJUSTES FUERA DE LAS PESTAÑAS
+  · Las pestañas son solo Inicio, Juegos y Multimedia (LB/RB las recorren).
+  · Pantallas: botón arriba a la derecha con el modo activo y su color; se
+    abre desde ahí (o con la tecla 4).
+  · Ajustes: botón con engranaje junto al de apagar (o la tecla 5).
+
+NOVEDAD 2.8: PANTALLAS REDISEÑADA
+  · Arriba, el modo activo en grande (pantallas, sonido, atajo) junto a un
+    dibujo a escala de cómo están colocadas tus pantallas ahora mismo.
+  · Accesos rápidos: siguiente modo, deshacer, identificar, menú rápido y
+    atajos, con su combinación de teclas.
+  · Cada modo muestra un dibujo de las pantallas que enciende (con su número
+    y la principal marcada) y su color; las pantallas conectadas aparecen
+    como fichas con resolución, hercios, escala y HDR.
+
+NOVEDAD 2.7: AJUSTES REDISEÑADOS
+  · Ajustes en dos columnas: a la izquierda las categorías (General, Mando,
+    Ratón con el mando, Sonido, Atajos y modos, Apariencia, Biblioteca y
+    Acerca de), cada una con su color e icono; a la derecha una cabecera con
+    el estado real y las opciones agrupadas en tarjetas.
+  · Con el mando: al moverte por la lista cambia la categoría; derecha entra
+    en las opciones y B vuelve a la lista. Con ratón, clic en la categoría.
+
+NOVEDAD 2.6.5: CERRAR LA VENTANA LA DEJA EN SEGUNDO PLANO
+  · Al cerrar la ventana (X o Alt+F4), Lanzadera sigue funcionando en la
+    bandeja: mando, atajos, menú rápido, modos de pantalla y móvil. Para
+    cerrarla del todo: icono de la bandeja › Salir, o Menú › Salir de
+    Lanzadera.
+
+NOVEDAD 2.6.4: EL MÓVIL YA NO SE DESVINCULA AL ENCENDER EL PC
+  · La versión portable y la instalada comparten ahora el emparejamiento del
+    móvil (antes cada una tenía el suyo: si al encender arrancaba la otra, el
+    móvil recibía «no te conozco» y se olvidaba del PC).
+  · La portable usa su propia entrada de «Iniciar con Windows» y ya no
+    sustituye a la instalada; la instalada recupera la suya si la portable
+    se la había quitado.
+
+NOVEDAD 2.6.3: FPS DE NVIDIA Y JUEGOS EN PANTALLA COMPLETA
+  · Menú rápido › Escritorio › «FPS NVIDIA»: pulsa Alt+R en el juego para
+    ver las estadísticas (FPS) de la superposición de NVIDIA. Si la app de
+    NVIDIA no está abierta, la abre, espera a que esté lista y vuelve al
+    juego. Solo aparece si la app de NVIDIA (o GeForce Experience) está
+    instalada.
+  · Abrir el menú con el mando encima de un juego en pantalla completa
+    exclusiva ya no le quita el foco, para que no salga de pantalla completa
+    (pasaba con Red Dead Redemption 2). En ese caso el juego también recibe
+    lo que pulsas en el mando mientras el menú está abierto.
+
+NOVEDAD 2.6: MEZCLADOR DE AUDIO EN EL MENÚ RÁPIDO
+  · Menú rápido › Audio › «Mezclador» (la tarjeta del volumen): el volumen de
+    cada programa por separado (juego, navegador, Spotify, Discord…), con su
+    icono, si está sonando, y botón para silenciarlo. Aparecen y desaparecen
+    solos según los programas que usan el sonido.
+  · Con el mando te mueves libremente por las tarjetas; para cambiar un
+    volumen pulsa A (Xbox) o X (PlayStation): entonces izquierda/derecha lo
+    ajustan, A termina y B deshace. X de Xbox (cuadrado en PlayStation)
+    silencia o devuelve el sonido. Con el ratón:
+    clic o arrastre en la barra, clic en el altavoz para silenciar, rueda
+    para subir o bajar. Teclado: flechas, Intro (ajustar/terminar), Esc y M
+    (silenciar). Si hay muchos programas se reparten en páginas.
+  · Arriba, el volumen general y la salida y el micrófono en uso (para
+    cambiarlos). Ajustes › Mezclador de audio: cuánto cambia cada pulsación.
+  · Si Windows no deja cambiar el volumen de algún programa, se indica en su
+    tarjeta. Cambiar la salida predeterminada no mueve a los programas que
+    tienen elegida una salida concreta en sus propios ajustes.
+
+NOVEDAD 2.5.2: EL MENÚ RÁPIDO SIEMPRE EN LA PANTALLA PRINCIPAL
+  · Antes se abría en la pantalla de la ventana activa; ahora siempre sale
+    en la principal de Windows.
+
+NOVEDAD 2.5.1: AL CERRAR LANZADERA EL MANDO VUELVE A FUERA
+  · Cerrar (a la bandeja) o minimizar Lanzadera pasa el control a la ventana
+    que queda delante: el mando, el ratón con mando y el teclado ya no se
+    quedan "atrapados" en Lanzadera aunque no se vea.
+
+NOVEDAD 2.5: MENÚ RÁPIDO NUEVO (CENTRO DE CONTROL)
+  · Diseño nuevo de arriba abajo: modos de pantalla como tarjetas grandes a
+    la izquierda (con su color, icono, pantallas, sonido y atajo), acciones
+    agrupadas en Control, Audio, Escritorio y Sistema con tarjetas de
+    distintos tamaños, interruptor del ratón, medidor de volumen real y
+    cápsula inferior con los botones del mando según lo seleccionado.
+  · Más fluido: la parte fija se pinta una sola vez y en cada fotograma solo
+    se mueve el foco; temporizador de alta precisión durante la animación.
+  · El ratón resalta sin mover el foco del mando; Cerrar app y Suspender
+    piden una segunda pulsación.
+
+NOVEDAD 2.4.2: MENÚ RÁPIDO REDISEÑADO
+  · Fondo de cristal con lo que hay detrás desenfocado, tarjetas con
+    degradados y brillo, resalte animado que sigue a la selección,
+    aparición suave, reloj y fecha, estado del mando y del ratón y botones
+    A/B/X/Y con sus colores.
+
+NOVEDAD 2.4: CAMBIAR EL SONIDO AL VUELO
+  · Menú rápido (botón Xbox) › «Salida de sonido» y «Micrófono»: eliges por
+    dónde sale el sonido (altavoces, TV, auriculares…) o qué micrófono se usa,
+    sin tocar los modos. El modo de pantalla sigue poniendo el suyo al
+    activarse; esto sirve para cambiarlo cuando quieras.
+  · Ajustes › Sonido: muestra u oculta cada dispositivo (los ocultos no salen
+    en el menú rápido ni en el móvil), cámbiales el nombre (X / clic
+    derecho) o usa uno al momento (Y).
+  · App del móvil 1.2: «Ratón» tiene su propia pestaña, antes de «Mando», y
+    en Pantallas y en Mando › Sistema se puede cambiar la salida de sonido y
+    el micrófono del PC.
+
+NOVEDAD 2.3: CONTROL DESDE EL MÓVIL Y TECLADO MÁS CÓMODO
+  · Control desde el móvil (app «Lanzadera (movil).apk»): se activa y se
+    empareja desde el icono de la bandeja › «Control desde el móvil» y
+    «Conectar un móvil…» (código PIN que sale en el PC).
+  · Escribe las primeras letras de un juego para saltar a él, 1 … 5 para
+    cambiar de sección, Inicio / Fin, Tab en orden y la biblioteca de Juegos
+    y Multimedia se recorre seguida con ← / →. Ver CONTROLES.
+
+NOVEDAD 2.2: EL MANDO NUNCA SE QUEDA «ATASCADO»
+  · El menú rápido, el teclado y los avisos se mantienen por encima de
+    cualquier ventana o juego, y el menú rápido le quita el foco al juego
+    aunque esté a pantalla completa.
+  · Dentro de un juego el ratón con el mando se pausa solo. Si quieres
+    usarlo en ese juego, pulsa L3 + R3: se activa SOLO para ese juego (otra
+    pulsación lo vuelve a pausar). Fuera de los juegos, L3 + R3 lo activa o
+    desactiva para todo. El mando vibra 1 vez al activarlo y 2 al
+    desactivarlo, para que lo notes aunque el aviso no se vea.
+  · Mejor detección de juegos: las ventanas maximizadas ya no se toman por
+    juegos aunque la barra de tareas esté oculta.
+  · Menú rápido › «Ratón en <programa>»: siempre activo, nunca o
+    automático para la ventana que tenías delante. Las reglas se ven y se
+    quitan en Ajustes › Ratón con el mando.
+  · Lanzadera se ejecuta como ADMINISTRADOR para que el mando pueda
+    controlar cualquier ventana (Windows no deja que un programa normal
+    controle los que se abren como administrador: algunos juegos y
+    lanzadores, el Administrador de tareas…). Windows pide permiso una
+    sola vez (el instalador ya lo deja hecho); después se abre así sola,
+    sin preguntar, mediante la tarea programada «Lanzadera (administrador)».
+    Los juegos y webs se siguen abriendo como usuario normal.
+    Se puede desactivar en Ajustes › Ratón con el mando.
+    Nota: como administrador no se pueden arrastrar imágenes desde el
+    Explorador a la ventana de Lanzadera (usa «Desde un archivo» o Ctrl+V).
+  · Si el botón Xbox también abre la Barra de juegos de Windows (que tapa el
+    menú rápido), Ajustes › Mando te deja quitarlo con un clic.
+
+NOVEDAD 2.1: TODO EL PC CON EL MANDO
+  · Ratón con el mando: fuera de Lanzadera el mando maneja Windows entero.
+      Stick izquierdo  mover el puntero (LT = preciso, RT = rápido)
+      A  clic (mantener = arrastrar)       B  clic derecho
+      Stick derecho  desplazar (también en horizontal)
+      X  teclado en pantalla               Y  Intro
+      Cruceta  flechas      View  Esc      Menú  menú Inicio
+      LB / RB  atrás / adelante en el navegador
+      L3  clic central      R3  vista de tareas (cambiar de ventana)
+  · Se activa o desactiva cuando quieras con L3 + R3 (pulsar los dos
+    sticks), desde el menú rápido (botón X), el icono de la bandeja o
+    Ajustes › Ratón con el mando (velocidad y combinación configurables).
+  · Se pausa solo cuando hay un juego a pantalla completa delante, para no
+    mover el ratón mientras juegas (se puede desactivar). Dentro de
+    Lanzadera el mando sigue funcionando como siempre.
+  · Teclado en pantalla propio (X): sale abajo sin quitar el foco a la
+    ventana donde escribes y se maneja con el mando:
+      cruceta / stick izq. moverse    A escribir      B borrar (mantener)
+      Y espacio    LB mayúsculas (dos veces = bloqueo)    RB símbolos y tildes
+      Menú intro   LT / RT mover el cursor    View subirlo o bajarlo
+      stick dcho. mover el puntero y R3 clic (para cambiar de campo)
+      X ocultarlo. También funciona con clics del ratón.
+    (El teclado de Windows no sirve: Windows bloquea que otros programas
+    lo pulsen, y al tocarlo el mando dejaba de responder.)
+  · Nuevo «Menú rápido» (antes selector de modos; botón Xbox o
+    Ctrl+Alt+M), sobre cualquier juego o programa:
+      - Modos de pantalla, como antes.
+      - Ratón con el mando on/off, abrir Lanzadera, teclado en pantalla,
+        volumen − / + / silenciar, captura de pantalla, cambiar de ventana,
+        mostrar el escritorio, cerrar la aplicación de delante (pulsar dos
+        veces), deshacer el cambio de pantalla y suspender (dos veces).
+      - A elige · B cierra · X ratón on/off · Y abre Lanzadera.
+
+NOVEDAD 2.0: INCLUYE EL CONFIGURADOR DE PANTALLAS
+  · El antiguo «Configurador de Pantallas» ahora es la sección «Pantallas»
+    de Lanzadera. Ya no hacen falta dos programas: un solo mando, una sola
+    bandeja y unos atajos que no se pisan.
+  · Al instalar, Lanzadera sustituye al Configurador: lo cierra, lo quita,
+    importa tus modos (pantallas, sonido, programas, atajos, activación
+    automática), redirige tus accesos directos de modo y hereda su inicio
+    con Windows.
+  · La versión portable importa una COPIA de tus modos (no toca nada). Si el
+    Configurador sigue abierto mientras la pruebas, Lanzadera te avisa y
+    puede cerrarlo para que los atajos no choquen.
+  · Cada modo puede abrir Lanzadera al activarse (en ventana o a pantalla
+    completa) y minimizarla al salir de él. Ej.: «Modo TV» enciende la tele,
+    pone el sonido en la TV y abre Lanzadera en modo TV.
+  · Cada juego o servicio puede tener su «Modo de pantalla al abrirlo».
+  · Mando: botón Xbox = menú rápido (en él, Y abre Lanzadera);
+    View + Menú = mostrar Lanzadera desde un juego y, pulsándolo otra vez, minimizarla y volver al juego. Ambos se pueden cambiar.
+  · Atajos de teclado (Ajustes › Modos de pantalla y atajos):
+      Ctrl+Alt+L  abrir u ocultar Lanzadera
+      Ctrl+Alt+0  siguiente modo        Ctrl+Alt+Z  deshacer cambio
+      Ctrl+Alt+M  menú rápido           y el atajo de cada modo
+  · El icono de la bandeja lista tus modos para cambiar con un clic.
+  · Cerrar la ventana la deja en la bandeja (los atajos siguen funcionando);
+    para salir del todo: Menú › Salir o clic derecho en la bandeja › Salir.
+
+QUÉ HAY EN ESTA CARPETA
+  · Instalar Lanzadera.exe
+      Instalador normal (carpeta, accesos directos, inicio con Windows y
+      desinstalador en «Aplicaciones» de Windows).
+  · Lanzadera (portable, para pruebas).exe
+      La misma aplicación sin instalar. Guarda sus datos en la carpeta
+      «Lanzadera-datos», junto al .exe, así que puedes probar lo que quieras
+      sin tocar la versión instalada (y pueden estar abiertas las dos a la vez).
+  · codigo-fuente.zip   Todo el proyecto (Go + HTML).
+
+Si Windows muestra «Windows protegió su PC», pulsa «Más información» y
+después «Ejecutar de todas formas» (el programa no está firmado digitalmente).
+
+SECCIONES
+  · Inicio: el juego elegido a pantalla completa, «Seguir jugando», el estado
+    del PC, «Multimedia» y los juegos sin estrenar.
+  · Juegos: todos tus juegos con filtros por plataforma y colección, búsqueda
+    y orden (recientes, A-Z, más jugados, añadidos, manual).
+  · Actividad: cuánto juegas, a qué y tus últimos logros.
+  · Multimedia: YouTube, Netflix, HBO Max, Disney+, Prime Video, Twitch,
+    Spotify… y cualquier web que añadas. Se abren en tu navegador
+    predeterminado (o, si quieres, en una ventana de Edge sin barras o a
+    pantalla completa, ideal para la tele).
+  · Ajustes.
+
+AÑADIR JUEGOS
+  · «Importar instalados» encuentra los juegos de Steam, Epic Games, GOG
+    Galaxy y Ubisoft Connect y descarga sus carátulas automáticamente.
+  · «Añadir» permite: un .exe o acceso directo del PC, un juego de Steam
+    (buscándolo por nombre), una dirección de lanzador (Epic, Ubisoft, Xbox…),
+    plataformas con un clic (Steam Big Picture, Steam, Epic, Xbox, Ubisoft
+    Connect, Battle.net, GOG Galaxy, EA app) o un juego web.
+  · Elegir archivos con el mando: Lanzadera trae su propio explorador
+    (Escritorio, Descargas, menú Inicio, bibliotecas de Steam, unidades…).
+    Con ratón también puedes usar el explorador de Windows.
+
+CARÁTULAS E IMÁGENES
+  · Cada juego tiene carátula (vertical), fondo (panorámico) y logotipo.
+    Cada servicio multimedia tiene imagen (horizontal), icono y fondo.
+  · «Buscar imágenes en internet» muestra las imágenes oficiales de Steam
+    para que elijas. Funciona sin cuenta ni clave.
+  · Opcional: con una clave gratuita de SteamGridDB (Ajustes › Imágenes de
+    internet) tendrás miles de carátulas, logotipos y fondos más, también
+    para juegos que no son de Steam.
+  · También: desde un archivo del PC, desde una URL, arrastrando una imagen
+    a la ventana de edición o pegándola con Ctrl+V.
+  · «Completar automáticamente» rellena lo que falte con un clic.
+
+CONTROLES (la barra inferior siempre muestra qué hace cada botón)
+                        MANDO                TECLADO
+  Moverse               cruceta / stick      flechas (Tab / Mayús+Tab en orden)
+  Abrir / jugar         A                    Intro / clic
+  Atrás / cerrar        B                    Esc / Retroceso
+  Opciones              X                    Mayús+F10 / Supr / clic derecho
+  Favorito              Y                    Ctrl+D
+  Cambiar de sección    LB / RB              Ctrl+← / Ctrl+→ (o 1 … 7)
+  Saltar filas          LT / RT              RePág / AvPág
+  Primero / último      —                    Inicio / Fin
+  Ir a un juego         —                    escribir su nombre (A-Z)
+  Menú (apagar…)        Menú (≡)             F1
+  Buscar en todo        View (⧉)             Ctrl+K  o  /
+  Filtrar la biblioteca —                    Ctrl+F
+  Ficha del juego       L3 (clic stick izq.) Ctrl+I
+  Pantalla completa     R3 (clic stick der.) F11
+  Menú rápido           Botón Xbox           Ctrl+Alt+M
+  Desplazar             stick derecho        rueda del ratón
+  Añadir                —                    Ctrl+N
+
+  · Con el ratón, las filas de Inicio (Biblioteca, Multimedia…) tienen
+    flechas a los lados para pasar a los siguientes (aparecen al pasar el
+    ratón y se esconden si lo dejas quieto); también Mayús + rueda.
+  · Con teclado, en Juegos y Multimedia se empieza directamente en la
+    biblioteca, ← / → pasan de una fila a la siguiente y, si escribes las
+    primeras letras de un nombre, salta a ese juego o servicio.
+
+  · Para escribir con el mando aparece un teclado en pantalla:
+    A pulsa la tecla, X borra, Y espacio, LB mayúsculas, RB símbolos,
+    Menú acepta, B cierra.
+  · Mostrar u ocultar Lanzadera desde cualquier juego: View + Menú (se puede
+    cambiar en Ajustes › Mando: botón Xbox, LB + RB + Menú o desactivado).
+    Funciona aunque Lanzadera esté minimizada o en la bandeja.
+  · Fuera de Lanzadera el mando no hace nada salvo que actives el «ratón
+    con el mando» (ver arriba), y aun así se pausa en los juegos.
+  · Mover elementos: Opciones › Mover, y luego la cruceta / flechas.
+
+OTRAS FUNCIONES
+  · Menú (Start / F1): pantalla completa, minimizar, ocultar en la bandeja,
+    guía de controles, suspender, bloquear, reiniciar y apagar el PC.
+  · Estadísticas: última vez jugado, veces abierto y tiempo de juego. Se
+    cuentan los juegos cuya carpeta conoce Lanzadera (.exe, Steam, Epic y
+    Ubisoft); los juegos web no.
+  · Al abrir un juego, Lanzadera se minimiza y vuelve al cerrarlo (opcional).
+  · Ocultar elementos, favoritos, orden manual, color de acento, tamaño de
+    carátulas, sonidos de navegación, vibración del mando.
+  · Copia de seguridad: Ajustes › Biblioteca (exportar / restaurar .zip).
+  · El acceso directo «Lanzadera (modo TV)» la abre a pantalla completa.
+
+LÍNEA DE COMANDOS
+  Lanzadera.exe --pantalla-completa     abre en modo TV
+  Lanzadera.exe --segundo-plano         arranca oculta en la bandeja
+  Lanzadera.exe --modo "Modo TV"        activa un modo de pantalla
+  Lanzadera.exe --siguiente             pasa al siguiente modo
+
+DATOS
+  Versión instalada:  %APPDATA%\Lanzadera\biblioteca.json  (+ carpeta imagenes)
+                      %APPDATA%\Lanzadera\modos.json       (modos de pantalla)
+                      %APPDATA%\Lanzadera\sesiones.json    (partidas)
+  Versión portable:   carpeta «Lanzadera-datos» junto al .exe
+
+REQUISITOS
+  Windows 10 u 11 de 64 bits con Microsoft Edge WebView2 (ya incluido en
+  Windows 11 y en Windows 10 actualizado). Mandos Xbox o compatibles XInput.
+  Las imágenes de internet necesitan conexión.
+
+DESINSTALAR
+  Configuración de Windows > Aplicaciones > Lanzadera > Desinstalar
+  (o «Desinstalar.exe» dentro de la carpeta de instalación).
+
+CÓDIGO FUENTE
+  «codigo-fuente.zip» contiene todo el proyecto. Para recompilar: Go 1.22 o
+  superior y Python 3; ejecuta src/build.sh (o los comandos que contiene).
+  La interfaz está en src/cmd/app/web/src (HTML, CSS y JavaScript).

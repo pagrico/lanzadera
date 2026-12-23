@@ -1,0 +1,56 @@
+<p align="center"><img src="APK/assets/icon.png" width="128" alt="Icono de Lanzadera"></p>
+
+# Lanzadera
+
+Administrador de juegos para Windows que se maneja igual de bien **con un mando desde el sofá** que **con ratón y teclado en un escritorio normal**, con **perfiles de pantallas** para pasar del monitor a la tele con un botón.
+
+## Descargar
+
+En [**Releases**](https://github.com/pagrico/lanzadera/releases/latest):
+
+- **Instalar-Lanzadera.exe**: instalador normal, con accesos directos y desinstalador.
+- **Lanzadera-portable.exe**: la misma aplicación sin instalar; guarda sus datos en una carpeta junto al `.exe`.
+- **Lanzadera-movil.apk**: app de Android para controlar el PC desde el móvil.
+
+Desde la 3.1, las versiones nuevas se instalan con un botón en Ajustes › Actualizaciones.
+
+Necesita Windows 10 u 11 de 64 bits con Microsoft Edge WebView2 (Windows 11 ya lo trae).
+
+El programa no está firmado digitalmente. Si sale «Windows protegió su PC», pulsa «Más información» y «Ejecutar de todas formas».
+
+Lanzadera se ejecuta como administrador para que el mando pueda controlar cualquier ventana. Se desactiva en Ajustes › Ratón con el mando.
+
+## Qué hace
+
+- **Biblioteca**: importa los juegos de Steam, Epic Games, GOG Galaxy y Ubisoft Connect, y permite añadir cualquier `.exe`, acceso directo o juego web. Busca carátulas, fondos y logotipos.
+- **Ficha de cada juego**: tráiler, capturas, logros de Steam, tiempo jugado, espacio en disco y notas.
+- **Perfiles de pantallas**: cada modo guarda qué pantallas se encienden, su resolución, hercios y HDR, la salida de sonido y los programas que abre. Se cambia con el mando, un atajo o la bandeja, y cada juego puede activar el suyo.
+- **Todo Windows con el mando**: ratón, teclado en pantalla y un menú rápido sobre cualquier juego, con mezclador de audio por programa. Funciona con mandos de Xbox y de PlayStation.
+- **Actividad**: horas por semana, racha de días, calendario y juegos más jugados.
+- **Multimedia**: YouTube, Netflix, Twitch, Spotify y cualquier web que añadas.
+- **Domótica**: dispositivos y rutinas de tu cuenta de Alexa, mediante una conexión no oficial.
+- **Control desde el móvil** por la red de casa.
+
+Los controles, los ajustes y las novedades de cada versión están en [LEEME.txt](LEEME.txt).
+
+## Compilar
+
+**Aplicación de Windows.** Con Go 1.22 o superior y Python 3 (las dependencias ya están en `Lanzadera-PC/third_party`):
+
+```sh
+sh Lanzadera-PC/src/build.sh
+```
+
+Los ejecutables quedan en `Lanzadera-PC/dist`. La interfaz se edita en `Lanzadera-PC/src/cmd/app/web/src`; `web/index.html` se genera a partir de ella.
+
+**App de Android.** Con Flutter:
+
+```sh
+cd APK
+flutter pub get
+flutter build apk --release
+```
+
+## Avisos
+
+Lanzadera es un proyecto independiente, sin relación con Valve, Epic Games, Amazon ni las demás marcas que menciona. Las bibliotecas de `Lanzadera-PC/third_party` conservan sus propias licencias.

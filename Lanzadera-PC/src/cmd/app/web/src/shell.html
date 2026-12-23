@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lanzadera</title>
+<style>/*CSS*/</style>
+</head>
+<body class="mouse">
+<div id="bg"><div class="img" id="bgA"></div><div class="img" id="bgB"></div></div>
+<div id="app">
+  <div id="top">
+    <div class="brand"><div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5"/><path d="M9 5h10v10"/></svg></div><div>Lanzadera<small id="greet"></small></div></div>
+    <div id="tabs"></div>
+    <div class="status"><button class="nowp updp" id="updp" data-f data-act="goUpdates" data-key="top:upd" data-ha="Ver la actualización" title="Hay una versión nueva" hidden></button><button class="nowp" id="nowp" data-f data-act="nowPlaying" data-key="top:now" data-ha="Volver al juego" title="Volver al juego" hidden></button><button class="iconbtn" data-f data-act="search" data-key="top:search" data-ha="Buscar" title="Buscar en todo (Ctrl+K)" aria-label="Buscar en todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="dpill" id="dpill" data-f data-act="tab" data-tab="displays" data-key="tab:displays" data-snd="tab" data-ha="Abrir pantallas" title="Pantallas y modos (4)"></button><span class="padst off" id="padst"></span><span class="clock" id="clock"></span><button class="iconbtn gearbtn" id="gearbtn" data-f data-act="tab" data-tab="settings" data-key="tab:settings" data-snd="tab" data-ha="Abrir ajustes" title="Ajustes (5)"></button><button class="iconbtn" data-f data-act="powerMenu" data-key="top:power" title="Menú (Start)" data-ha="Abrir menú"></button></div>
+  </div>
+  <div id="pages">
+    <section class="page" id="p-home"></section>
+    <section class="page" id="p-games"></section>
+    <section class="page" id="p-media"></section>
+    <section class="page" id="p-activity"></section>
+    <section class="page" id="p-domotica"></section>
+    <section class="page" id="p-displays"></section>
+    <section class="page" id="p-settings"></section>
+  </div>
+  <div id="hints"></div>
+</div>
+<div id="modals"></div>
+<div id="amb"></div>
+<div id="launch"><div class="box"></div></div>
+<div id="toasts"></div>
+<div class="progress" id="progress"><div class="spin"></div><span></span></div>
+<script>/*JS*/</script>
+</body>
+</html>

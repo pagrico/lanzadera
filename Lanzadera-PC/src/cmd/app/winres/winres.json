@@ -1,0 +1,57 @@
+{
+ "RT_GROUP_ICON": {
+  "#2": {
+   "0000": "../../../assets/app.ico"
+  },
+  "#3": {
+   "0000": "../../../assets/modo1.ico"
+  },
+  "#4": {
+   "0000": "../../../assets/modo2.ico"
+  },
+  "#5": {
+   "0000": "../../../assets/modo3.ico"
+  },
+  "#6": {
+   "0000": "../../../assets/modo4.ico"
+  },
+  "#7": {
+   "0000": "../../../assets/modo5.ico"
+  },
+  "#8": {
+   "0000": "../../../assets/modo6.ico"
+  },
+  "#9": {
+   "0000": "../../../assets/modo7.ico"
+  },
+  "#10": {
+   "0000": "../../../assets/modo8.ico"
+  }
+ },
+ "RT_MANIFEST": {
+  "#1": {
+   "0409": "../../../assets/app.manifest"
+  }
+ },
+ "RT_VERSION": {
+  "#1": {
+   "0000": {
+    "fixed": {
+     "file_version": "3.1.0.0",
+     "product_version": "3.1.0.0"
+    },
+    "info": {
+     "0c0a": {
+      "CompanyName": "Pablo Grimao",
+      "FileDescription": "Lanzadera: juegos, multimedia y modos de pantalla",
+      "FileVersion": "3.1.0",
+      "ProductName": "Lanzadera",
+      "ProductVersion": "3.1.0",
+      "OriginalFilename": "Lanzadera.exe",
+      "LegalCopyright": "Pablo Grimao"
+     }
+    }
+   }
+  }
+ }
+}

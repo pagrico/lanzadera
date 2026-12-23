@@ -1,0 +1,19 @@
+# Datos personales y de la versión portable
+Lanzadera-datos/
+biblioteca.json*
+modos.json*
+sesiones.json*
+movil.json*
+alexa.dat*
+movil-registro.txt
+
+# Copias antiguas y pruebas sueltas
+copia version */
+prueba-menu/
+
+# Resultados de compilar (se publican en Releases)
+*.exe
+*.apk
+/codigo-fuente.zip
+Lanzadera-PC/dist/
+Lanzadera-PC/src/cmd/installer/payload/
