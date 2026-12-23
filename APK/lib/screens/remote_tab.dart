@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../models.dart';
+import '../shortcuts.dart';
 import '../theme.dart';
+import 'about.dart';
 import 'home_screen.dart';
 import 'sound_panel.dart';
-import 'update_card.dart';
 
 /// PC: reproductor, sonido, atajos de Windows, energía y la propia app.
 class SystemTab extends StatelessWidget {
@@ -34,6 +35,7 @@ class _SystemPane extends StatefulWidget {
 }
 
 class _SystemPaneState extends State<_SystemPane> {
+  final _version = LzNative.version();
   HomeScreenState get home => widget.home;
 
   Future<void> _confirm(String title, String text, String action, {Object? value}) async {
@@ -176,8 +178,6 @@ class _SystemPaneState extends State<_SystemPane> {
         ),
       ),
       const SectionTitle('Esta app'),
-      const UpdateCard(),
-      const SizedBox(height: 10),
       Bento(
         onTap: home.shortcutsSheet,
         child: const Row(children: [
@@ -191,6 +191,14 @@ class _SystemPaneState extends State<_SystemPane> {
           ),
           Icon(Icons.chevron_right_rounded, color: Lz.dim),
         ]),
+      ),
+      const SizedBox(height: 6),
+      TextButton(
+        onPressed: () => showPrivacy(context),
+        child: FutureBuilder(
+          future: _version,
+          builder: (_, v) => Text('Lanzadera ${v.data ?? ''}  ·  Política de privacidad'),
+        ),
       ),
     ]);
   }

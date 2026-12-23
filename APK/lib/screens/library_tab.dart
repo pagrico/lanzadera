@@ -16,9 +16,8 @@ class LzNetImage extends StatelessWidget {
   const LzNetImage({super.key, required this.api, required this.name, this.fit = BoxFit.cover, this.fallback});
 
   @override
-  Widget build(BuildContext context) => Image.network(
-        api.imageUrl(name),
-        headers: api.authHeaders,
+  Widget build(BuildContext context) => Image(
+        image: api.image(name),
         fit: fit,
         gaplessPlayback: true,
         frameBuilder: (_, child, frame, sync) => sync

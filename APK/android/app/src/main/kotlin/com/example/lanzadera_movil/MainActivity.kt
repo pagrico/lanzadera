@@ -46,12 +46,6 @@ class MainActivity : FlutterActivity() {
                     else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     result.success(null)
                 }
-                "puedeInstalar" -> result.success(AppUpdate.canInstall(this))
-                "pedirPermisoInstalar" -> {
-                    AppUpdate.askPermission(this)
-                    result.success(null)
-                }
-                "instalar" -> AppUpdate.install(this, call.argument("ruta")!!, call.argument("sha256")!!, result)
                 else -> result.notImplemented()
             }
         }

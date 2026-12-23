@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../api.dart';
+import '../demo.dart';
 import '../models.dart';
 import '../shortcuts.dart';
 import '../theme.dart';
+import 'about.dart';
 import 'home_screen.dart';
 
 /// Busca PCs con Lanzadera en la wifi y los empareja con el PIN que muestra el PC.
@@ -275,6 +277,18 @@ class _ConnectScreenState extends State<ConnectScreen> {
                     icon: const Icon(Icons.edit_location_alt_outlined),
                     label: const Text('Escribir la dirección a mano'),
                   ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                    onPressed: () => Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(builder: (_) => HomeScreen(api: DemoApi())), (_) => false),
+                    icon: const Icon(Icons.play_circle_outline_rounded),
+                    label: const Text('Probar sin PC'),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text('Necesitas Lanzadera en un PC con Windows. Es gratis: github.com/pagrico/lanzadera',
+                      textAlign: TextAlign.center, style: TextStyle(color: Lz.sub, fontSize: 13, height: 1.4)),
+                  TextButton(onPressed: () => showPrivacy(context), child: const Text('Política de privacidad')),
                 ]),
               ),
             ),

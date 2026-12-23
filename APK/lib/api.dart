@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/painting.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -103,9 +104,9 @@ class PcStore {
 /// Cliente del «control desde el móvil» de Lanzadera (remote.go en el PC).
 class LanzaderaApi {
   final SavedPc pc;
-  final http.Client _client = http.Client();
+  final http.Client _client;
 
-  LanzaderaApi(this.pc);
+  LanzaderaApi(this.pc, [http.Client? client]) : _client = client ?? http.Client();
 
   String get host => pc.host;
   int get port => pc.port;
@@ -116,7 +117,9 @@ class LanzaderaApi {
 
   Map<String, String> get authHeaders => {'X-Lanzadera-Token': token};
 
-  String imageUrl(String name) => 'http://$host:$port/r/img/${Uri.encodeComponent(name)}';
+  /// Imagen de la biblioteca del PC.
+  ImageProvider image(String name) =>
+      NetworkImage('http://$host:$port/r/img/${Uri.encodeComponent(name)}', headers: authHeaders);
 
   Future<dynamic> _send(String path, {Object? body, Duration timeout = const Duration(seconds: 5)}) async {
     http.Response r;

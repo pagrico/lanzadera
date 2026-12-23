@@ -6,11 +6,9 @@ import 'package:flutter/services.dart';
 
 import '../models.dart';
 import '../theme.dart';
-import '../updater.dart';
 import 'home_screen.dart';
 import 'library_tab.dart';
 import 'sound_panel.dart';
-import 'update_card.dart';
 
 /// Inicio: el juego en grande, los modos de pantalla, cómo va el PC, el sonido
 /// y lo último que has abierto.
@@ -81,12 +79,6 @@ class _DashboardTabState extends State<DashboardTab> {
                   ? const SizedBox(height: 8)
                   : _Hero(home: home, item: it, since: l?.playing[it.id], onPlay: () => _launch(it));
             },
-          ),
-          ListenableBuilder(
-            listenable: Updater.instance,
-            builder: (_, _) => Updater.instance.release == null
-                ? const SizedBox()
-                : const Padding(padding: EdgeInsets.only(top: 16), child: UpdateCard()),
           ),
           const SizedBox(height: 18),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

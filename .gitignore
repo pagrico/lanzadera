@@ -15,6 +15,7 @@ prueba-menu/
 # Resultados de compilar (se publican en Releases)
 *.exe
 *.apk
+*.aab
 /codigo-fuente.zip
 Lanzadera-PC/dist/
 Lanzadera-PC/src/cmd/installer/payload/

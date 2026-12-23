@@ -8,10 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
 import '../deck.dart';
+import '../demo.dart';
 import '../models.dart';
 import '../shortcuts.dart';
 import '../theme.dart';
-import '../updater.dart';
 import 'connect_screen.dart';
 import 'dashboard_tab.dart';
 import 'deck_tab.dart';
@@ -71,7 +71,6 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _onShortcut();
     refresh();
     _liveTimer = Timer.periodic(const Duration(seconds: 3), (_) => pollLive());
-    if (LzNative.available) Updater.instance.autoCheck();
   }
 
   @override
@@ -191,7 +190,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (img.isNotEmpty) {
       try {
         c = (await ColorScheme.fromImageProvider(
-                provider: ResizeImage(NetworkImage(api.imageUrl(img), headers: api.authHeaders), width: 96),
+                provider: ResizeImage(api.image(img), width: 96),
                 brightness: Brightness.dark,
                 dynamicSchemeVariant: DynamicSchemeVariant.vibrant))
             .primary;
@@ -259,7 +258,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// Deck y los últimos juegos.
   void _pushWidgets() {
     final st = _state, d = deck;
-    if (st == null || d == null || !LzNative.available) return;
+    if (st == null || d == null || !LzNative.available || api is DemoApi) return;
     Map<String, dynamic> key(DeckKey k) {
       final game = k.launchId == null ? null : st.item(k.launchId!);
       return {
