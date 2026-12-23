@@ -77,6 +77,8 @@ class RemoteState {
   final bool window;
   final String audioOut; // salida de sonido en uso
   final String audioIn; // micrófono en uso
+  final List<String> macs; // para encender el PC (Wake-on-LAN)
+  final bool deck; // Lanzadera 3.2 o posterior: Deck y datos en vivo
 
   RemoteState.fromJson(Map<String, dynamic> j)
       : pc = j['pc'] ?? 'PC',
@@ -91,7 +93,48 @@ class RemoteState {
         fullscreen = j['fullscreen'] ?? false,
         window = j['window'] ?? false,
         audioOut = j['audioOut'] ?? '',
-        audioIn = j['audioIn'] ?? '';
+        audioIn = j['audioIn'] ?? '',
+        macs = [for (final m in (j['macs'] as List? ?? [])) '$m'],
+        deck = j['deck'] ?? false;
+
+  LibItem? item(String id) {
+    for (final i in items) {
+      if (i.id == id) return i;
+    }
+    return null;
+  }
+}
+
+/// Lo que cambia a menudo en el PC (GET /r/live, cada pocos segundos).
+class LiveState {
+  final double cpu; // en %, negativo si no se sabe (como gpu y gpuTemp)
+  final int gpu, gpuTemp;
+  final int ramUsed, ramAll;
+  final int volume;
+  final bool muted, micMuted, padMouse;
+  final String lastMode;
+  final Map<String, DateTime> playing; // juegos abiertos y desde cuándo
+  final DateTime? timerAt; // apagado o suspensión programados
+  final bool timerSleep;
+
+  LiveState.fromJson(Map<String, dynamic> j)
+      : cpu = ((j['stats']?['cpu'] ?? -1) as num).toDouble(),
+        gpu = (j['stats']?['gpu'] ?? -1) as int,
+        gpuTemp = (j['stats']?['gpuTemp'] ?? -1) as int,
+        ramUsed = (j['stats']?['ramUsed'] ?? 0) as int,
+        ramAll = (j['stats']?['ramAll'] ?? 0) as int,
+        volume = (j['volume'] ?? -1) as int,
+        muted = j['muted'] ?? false,
+        micMuted = j['micMuted'] ?? false,
+        padMouse = j['padMouse'] ?? false,
+        lastMode = j['lastMode'] ?? '',
+        playing = {for (final p in (j['playing'] as List? ?? [])) p['id'] as String: _time(p['start'] as int)},
+        timerAt = j['timer'] == null ? null : _time(j['timer']['at'] as int),
+        timerSleep = j['timer']?['action'] == 'sleep';
+
+  static DateTime _time(int s) => DateTime.fromMillisecondsSinceEpoch(s * 1000);
+
+  double get ram => ramAll <= 0 ? -1 : 100 * ramUsed / ramAll;
 }
 
 Color? parseHexColor(dynamic v) {

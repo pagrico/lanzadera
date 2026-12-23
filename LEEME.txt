@@ -1,8 +1,33 @@
-LANZADERA  ·  versión 3.1
+LANZADERA  ·  versión 3.2
 ============================
 
 Centro de juegos, multimedia y modos de pantalla para el PC que se maneja
 igual con ratón, teclado o mando de Xbox.
+
+NOVEDAD 3.2: LA APP DEL MÓVIL, DE NUEVO
+  · Diseño nuevo en todas las pantallas, con el color del juego que tienes
+    entre manos y el estado del PC en directo (procesador, gráfica, memoria,
+    sonido y el juego abierto).
+  · Deck: el móvil convertido en una botonera de 15 teclas por página. Cada
+    tecla hace una acción o varias seguidas (por ejemplo: Modo TV, esperar 2
+    segundos, volumen al 50 % y abrir Netflix). Se encienden cuando lo suyo
+    está activo y pueden enseñar un dato en directo.
+      - Mantén pulsada una tecla para cambiarla, o usa el lápiz para mover
+        teclas y crear páginas. Una página puede abrirse sola con un juego.
+      - Pantalla completa: la pantalla no se apaga. Tumbado, 5 por fila.
+      - El Deck se guarda en este PC y lo comparten todos tus móviles.
+  · Widgets para la pantalla de inicio: Mando, Deck y Juegos. En la app:
+    PC › Widgets y atajos.
+  · La app se actualiza sola desde PC › Esta app › «Actualizar ahora»,
+    sin buscar ni descargar el .apk a mano.
+  · También nuevo: volumen de cada programa, apagar o suspender dentro de un
+    rato y encender el PC desde el móvil (necesita Wake-on-LAN activado en la
+    BIOS y en la tarjeta de red, y que el PC esté en la misma red).
+  · IMPORTANTE, solo esta vez: la app nueva va firmada con otra clave y no se
+    puede instalar encima de la antigua. Desinstala la app vieja, instala la
+    3.2 y empareja el móvil. Las siguientes se instalan encima.
+  · La app y el programa del PC llevan ahora el mismo número de versión. El
+    Deck, los widgets y los datos en directo necesitan la 3.2 en el PC.
 
 NOVEDAD 3.1: ACTUALIZACIONES CON UN BOTÓN
   · Ajustes › Actualizaciones: Lanzadera mira si hay una versión nueva, te

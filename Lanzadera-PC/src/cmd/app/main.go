@@ -21,7 +21,7 @@ import (
 
 const (
 	AppName        = "Lanzadera"
-	AppVersion     = "3.1.0"
+	AppVersion     = "3.2.0"
 	msgClass       = "Lanzadera.Msg"
 	mutexName      = "Local\\Lanzadera.Instancia"
 	runKey         = `Software\Microsoft\Windows\CurrentVersion\Run`

@@ -87,7 +87,8 @@ class AudioRow extends StatelessWidget {
   final HomeScreenState home;
   final RemoteState state;
   final bool input;
-  const AudioRow({super.key, required this.home, required this.state, required this.input});
+  final Widget? trailing;
+  const AudioRow({super.key, required this.home, required this.state, required this.input, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +98,7 @@ class AudioRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(14),
       onTap: () => showAudioPicker(context, home, input: input),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(8, 3, 0, 3),
         child: Row(children: [
           Container(
             padding: const EdgeInsets.all(7),
@@ -112,26 +113,9 @@ class AudioRow extends StatelessWidget {
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
             ]),
           ),
-          const Icon(Icons.unfold_more_rounded, color: Lz.dim),
+          trailing ?? const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.unfold_more_rounded, color: Lz.dim)),
         ]),
       ),
     );
   }
-}
-
-/// Tarjeta con la salida y el micrófono que usa el PC ahora, para cambiarlos.
-class AudioCard extends StatelessWidget {
-  final HomeScreenState home;
-  final RemoteState state;
-  const AudioCard({super.key, required this.home, required this.state});
-
-  @override
-  Widget build(BuildContext context) => Bento(
-        padding: const EdgeInsets.all(6),
-        child: Column(children: [
-          AudioRow(home: home, state: state, input: false),
-          const Divider(indent: 12, endIndent: 12),
-          AudioRow(home: home, state: state, input: true),
-        ]),
-      );
 }

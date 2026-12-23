@@ -4,15 +4,23 @@
 
 Administrador de juegos para Windows que se maneja igual de bien **con un mando desde el sofá** que **con ratón y teclado en un escritorio normal**, con **perfiles de pantallas** para pasar del monitor a la tele con un botón.
 
+![Inicio de Lanzadera en el PC](docs/pc-inicio.jpg)
+
+![La app del móvil: inicio, Deck, juegos y controles del PC](docs/movil.webp)
+
+<sub>Los juegos de las capturas son inventados.</sub>
+
 ## Descargar
 
 En [**Releases**](https://github.com/pagrico/lanzadera/releases/latest):
 
 - **Instalar-Lanzadera.exe**: instalador normal, con accesos directos y desinstalador.
 - **Lanzadera-portable.exe**: la misma aplicación sin instalar; guarda sus datos en una carpeta junto al `.exe`.
-- **Lanzadera-movil.apk**: app de Android para controlar el PC desde el móvil.
+- **Lanzadera-movil.apk**: app para Android 7 o posterior.
 
-Desde la 3.1, las versiones nuevas se instalan con un botón en Ajustes › Actualizaciones.
+Después no hay que volver aquí: las versiones nuevas se instalan con un botón. En el PC, en Ajustes › Actualizaciones; en el móvil, en PC › Esta app.
+
+> **Si tienes la app del móvil 1.3 o anterior**, desinstálala antes de instalar la 3.2 y vuelve a emparejar el móvil. Es solo esta vez: la app nueva va firmada con otra clave.
 
 Necesita Windows 10 u 11 de 64 bits con Microsoft Edge WebView2 (Windows 11 ya lo trae).
 
@@ -29,7 +37,20 @@ Lanzadera se ejecuta como administrador para que el mando pueda controlar cualqu
 - **Actividad**: horas por semana, racha de días, calendario y juegos más jugados.
 - **Multimedia**: YouTube, Netflix, Twitch, Spotify y cualquier web que añadas.
 - **Domótica**: dispositivos y rutinas de tu cuenta de Alexa, mediante una conexión no oficial.
-- **Control desde el móvil** por la red de casa.
+
+## La app del móvil
+
+- **Deck**: el móvil hace de botonera. Cada página tiene 15 teclas y cada tecla puede encadenar varias acciones: cambiar de pantallas, esperar, poner el volumen, abrir un juego, pulsar un atajo o escribir un texto. Las teclas se encienden cuando lo suyo está activo y pueden mostrar datos del PC. Una página puede abrirse sola con un juego.
+- **Widgets** para manejar el PC sin abrir la app:
+
+  ![Widgets Mando, Deck y Juegos](docs/widgets.webp)
+
+- **Biblioteca** con tus carátulas: toca un juego y se abre en el PC.
+- **Estado del PC en directo**, modos de pantalla, salida de sonido y volumen de cada programa.
+- **Ratón y teclado** táctiles.
+- **Apagar o suspender dentro de un rato** y **encender el PC** por la red (con Wake-on-LAN activado).
+
+Funciona por la red de casa. Para emparejar un móvil: icono de Lanzadera en la bandeja › «Conectar un móvil…».
 
 Los controles, los ajustes y las novedades de cada versión están en [LEEME.txt](LEEME.txt).
 
@@ -48,8 +69,10 @@ Los ejecutables quedan en `Lanzadera-PC/dist`. La interfaz se edita en `Lanzader
 ```sh
 cd APK
 flutter pub get
-flutter build apk --release
+flutter build apk --release --target-platform android-arm,android-arm64
 ```
+
+Sin una clave propia en `APK/android/key.properties`, el APK sale con la firma de pruebas y no se puede instalar encima del publicado.
 
 ## Avisos
 

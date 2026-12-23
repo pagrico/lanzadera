@@ -26,17 +26,26 @@ class SavedPc {
   String host;
   int port;
   String token;
+  List<String> macs; // tarjetas de red, para encenderlo a distancia
 
-  SavedPc({required this.id, required this.name, required this.host, required this.port, required this.token});
+  SavedPc(
+      {required this.id,
+      required this.name,
+      required this.host,
+      required this.port,
+      required this.token,
+      this.macs = const []});
 
   SavedPc.fromJson(Map<String, dynamic> j)
       : id = j['id'] ?? j['host'] ?? '',
         name = j['name'] ?? '',
         host = j['host'] ?? '',
         port = (j['port'] ?? defaultPort) as int,
-        token = j['token'] ?? '';
+        token = j['token'] ?? '',
+        macs = [for (final m in (j['macs'] as List? ?? [])) '$m'];
 
-  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'host': host, 'port': port, 'token': token};
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'name': name, 'host': host, 'port': port, 'token': token, 'macs': macs};
 
   String get address => '$host:$port';
 }
@@ -131,6 +140,16 @@ class LanzaderaApi {
   }
 
   Future<RemoteState> state() async => RemoteState.fromJson(await _send('state'));
+  Future<LiveState> live() async => LiveState.fromJson(await _send('live', timeout: const Duration(seconds: 3)));
+
+  /// El Deck guardado en el PC (null si todavía no hay ninguno).
+  Future<Map<String, dynamic>?> deck() async => await _send('deck') as Map<String, dynamic>?;
+  Future<void> saveDeck(Map<String, dynamic> d) => _send('deck', body: d);
+
+  /// Ejecuta en el PC las acciones de un botón, una detrás de otra.
+  Future<dynamic> runSteps(List<Map<String, dynamic>> steps) =>
+      _send('run', body: {'steps': steps}, timeout: const Duration(seconds: 30));
+
   Future<void> launch(String id) => _send('launch', body: {'id': id}, timeout: const Duration(seconds: 20));
   Future<void> applyMode(String id) => _send('mode', body: {'id': id}, timeout: const Duration(seconds: 30));
   Future<dynamic> action(String action, [Object? value]) =>
@@ -217,6 +236,39 @@ class LanzaderaApi {
       throw ApiException(j['error'] ?? 'Error ${r.statusCode}', unauthorized: r.statusCode == 401);
     }
     return j['result'];
+  }
+}
+
+/// Paquete «mágico» de Wake-on-LAN: 6 bytes FF y la dirección física 16 veces.
+List<int>? magicPacket(String mac) {
+  final b = [for (final p in mac.split(RegExp('[:-]'))) int.tryParse(p, radix: 16) ?? -1];
+  if (b.length != 6 || b.any((x) => x < 0 || x > 255)) return null;
+  return [for (var i = 0; i < 6; i++) 0xFF, for (var i = 0; i < 16; i++) ...b];
+}
+
+/// Enciende un PC apagado o suspendido. Nadie contesta a este aviso: el PC
+/// tiene que tener activado Wake-on-LAN en la BIOS y en su tarjeta de red.
+Future<void> wakePc(SavedPc pc) async {
+  final s = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
+  try {
+    s.broadcastEnabled = true;
+    final targets = <InternetAddress>{InternetAddress('255.255.255.255')};
+    for (final a in await _lanAddresses()) {
+      final b = a.rawAddress;
+      targets.add(InternetAddress('${b[0]}.${b[1]}.${b[2]}.255'));
+    }
+    for (var n = 0; n < 3; n++) {
+      for (final p in pc.macs.map(magicPacket).nonNulls) {
+        for (final t in targets) {
+          try {
+            s.send(p, t, 9);
+          } catch (_) {}
+        }
+      }
+      await Future.delayed(const Duration(milliseconds: 150));
+    }
+  } finally {
+    s.close();
   }
 }
 

@@ -13,6 +13,19 @@
             android:targetClass="com.example.lanzadera_movil.QuickMenuActivity" />
     </shortcut>
     <shortcut
+        android:shortcutId="deck"
+        android:enabled="true"
+        android:icon="@mipmap/ic_sc_deck"
+        android:shortcutShortLabel="@string/atajo_deck"
+        android:shortcutLongLabel="@string/atajo_deck_largo">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="es.lanzadera.movil"
+            android:targetClass="com.example.lanzadera_movil.MainActivity">
+            <extra android:name="pestana" android:value="deck" />
+        </intent>
+    </shortcut>
+    <shortcut
         android:shortcutId="raton"
         android:enabled="true"
         android:icon="@mipmap/ic_sc_mouse"

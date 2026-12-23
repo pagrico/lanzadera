@@ -39,6 +39,11 @@ class ItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = item.color ?? Lz.surfTop;
+    final name = Text(item.name,
+        textAlign: TextAlign.center,
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontFamily: Lz.disp, fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white));
     final fallback = Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -49,11 +54,12 @@ class ItemCard extends StatelessWidget {
       ),
       alignment: Alignment.center,
       padding: const EdgeInsets.all(10),
-      child: Text(item.name,
-          textAlign: TextAlign.center,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
+      child: item.logo.isEmpty
+          ? name
+          : FractionallySizedBox(
+              widthFactor: .72,
+              heightFactor: .62,
+              child: LzNetImage(api: home.api, name: item.logo, fit: BoxFit.contain, fallback: Center(child: name))),
     );
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -129,81 +135,6 @@ class _LibraryTabState extends State<LibraryTab> with AutomaticKeepAliveClientMi
 
   void _open(LibItem it) {
     widget.home.run(() => widget.home.api.launch(it.id), done: 'Abriendo ${it.name}…');
-  }
-
-  void _details(LibItem it) {
-    final api = widget.home.api;
-    final accent = Theme.of(context).colorScheme.primary;
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      clipBehavior: Clip.antiAlias,
-      builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: Stack(fit: StackFit.expand, children: [
-              Container(color: it.color ?? Lz.surfTop),
-              if (it.hero.isNotEmpty || it.cover.isNotEmpty)
-                LzNetImage(api: api, name: it.hero.isNotEmpty ? it.hero : it.cover),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [.4, 1],
-                    colors: [Color(0x00000000), Lz.bg2],
-                  ),
-                ),
-              ),
-              if (it.logo.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(32, 32, 32, 20),
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: SizedBox(height: 70, child: LzNetImage(api: api, name: it.logo, fit: BoxFit.contain)),
-                  ),
-                ),
-            ]),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(it.name, style: Theme.of(c).textTheme.titleLarge),
-              const SizedBox(height: 10),
-              Wrap(spacing: 8, runSpacing: 8, children: [for (final s in _stats(it)) _StatChip(s.$1, s.$2)]),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                    backgroundColor: accent, foregroundColor: Colors.white, minimumSize: const Size.fromHeight(56)),
-                onPressed: () {
-                  Navigator.pop(c);
-                  _open(it);
-                },
-                icon: Icon(it.isGame ? Icons.play_arrow_rounded : Icons.open_in_new),
-                label: Text(it.isGame ? 'Jugar en el PC' : 'Abrir en el PC',
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-              ),
-            ]),
-          ),
-        ]),
-      ),
-    );
-  }
-
-  List<(IconData, String)> _stats(LibItem it) {
-    final out = <(IconData, String)>[if (it.platform.isNotEmpty) (Icons.storefront_rounded, it.platform)];
-    if (it.lastPlayed > 0) {
-      final d = DateTime.fromMillisecondsSinceEpoch(it.lastPlayed * 1000);
-      out.add((Icons.history_rounded, '${d.day}/${d.month}/${d.year}'));
-    }
-    if (it.playSeconds >= 60) {
-      final h = it.playSeconds ~/ 3600, m = (it.playSeconds % 3600) ~/ 60;
-      out.add((Icons.timer_outlined, h > 0 ? '$h h $m min' : '$m min'));
-    }
-    if (it.playCount > 0) out.add((Icons.play_circle_outline, '${it.playCount} ${it.playCount == 1 ? 'vez' : 'veces'}'));
-    if (out.isEmpty) out.add((Icons.info_outline, 'Sin estadísticas todavía'));
-    return out;
   }
 
   @override
@@ -301,7 +232,7 @@ class _LibraryTabState extends State<LibraryTab> with AutomaticKeepAliveClientMi
                 home: widget.home,
                 item: list[i],
                 onTap: () => _open(list[i]),
-                onLongPress: () => _details(list[i]),
+                onLongPress: () => showItemSheet(context, widget.home, list[i]),
               ),
             ),
           ),
@@ -330,3 +261,78 @@ class _StatChip extends StatelessWidget {
         ]),
       );
 }
+
+/// Ficha de un juego: arte, datos y botón para abrirlo en el PC.
+void showItemSheet(BuildContext context, HomeScreenState home, LibItem it) {
+    final api = home.api;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      clipBehavior: Clip.antiAlias,
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          AspectRatio(
+            aspectRatio: 16 / 9,
+            child: Stack(fit: StackFit.expand, children: [
+              Container(color: it.color ?? Lz.surfTop),
+              if (it.hero.isNotEmpty || it.cover.isNotEmpty)
+                LzNetImage(api: api, name: it.hero.isNotEmpty ? it.hero : it.cover),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [.4, 1],
+                    colors: [Color(0x00000000), Lz.bg2],
+                  ),
+                ),
+              ),
+              if (it.logo.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(32, 32, 32, 20),
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: SizedBox(height: 70, child: LzNetImage(api: api, name: it.logo, fit: BoxFit.contain)),
+                  ),
+                ),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(it.name, style: Theme.of(c).textTheme.titleLarge),
+              const SizedBox(height: 10),
+              Wrap(spacing: 8, runSpacing: 8, children: [for (final s in _stats(it)) _StatChip(s.$1, s.$2)]),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                    backgroundColor: Lz.text, foregroundColor: Lz.bg, minimumSize: const Size.fromHeight(56)),
+                onPressed: () {
+                  Navigator.pop(c);
+                  home.run(() => api.launch(it.id), done: 'Abriendo ${it.name}…');
+                },
+                icon: Icon(it.isGame ? Icons.play_arrow_rounded : Icons.open_in_new),
+                label: Text(it.isGame ? 'Jugar en el PC' : 'Abrir en el PC',
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  List<(IconData, String)> _stats(LibItem it) {
+    final out = <(IconData, String)>[if (it.platform.isNotEmpty) (Icons.storefront_rounded, it.platform)];
+    if (it.lastPlayed > 0) {
+      final d = DateTime.fromMillisecondsSinceEpoch(it.lastPlayed * 1000);
+      out.add((Icons.history_rounded, '${d.day}/${d.month}/${d.year}'));
+    }
+    if (it.playSeconds >= 60) {
+      final h = it.playSeconds ~/ 3600, m = (it.playSeconds % 3600) ~/ 60;
+      out.add((Icons.timer_outlined, h > 0 ? '$h h $m min' : '$m min'));
+    }
+    if (it.playCount > 0) out.add((Icons.play_circle_outline, '${it.playCount} ${it.playCount == 1 ? 'vez' : 'veces'}'));
+    if (out.isEmpty) out.add((Icons.info_outline, 'Sin estadísticas todavía'));
+    return out;
+  }

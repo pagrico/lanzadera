@@ -13,7 +13,7 @@ if errorlevel 1 (
   exit /b 1
 )
 call flutter pub get
-call flutter build apk --release
+call flutter build apk --release --target-platform android-arm,android-arm64
 if errorlevel 1 (
   echo.
   echo  La compilacion ha fallado. Copia el error de arriba y pasamelo.

@@ -24,7 +24,7 @@ class QuickMenuTile : TileService() {
             it.updateTile()
         }
         val app = applicationContext
-        QuickMenu.send(app, "quick") { _, msg ->
+        QuickMenu.openMenu(app) { _, msg ->
             QuickMenu.toast(app, msg)
             qsTile?.let {
                 it.state = Tile.STATE_INACTIVE

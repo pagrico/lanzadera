@@ -1,23 +1,24 @@
 import 'package:flutter/material.dart';
 
-/// Colores del «centro de control nocturno», los mismos que el menú rápido del PC
-/// (qmenu_design.go): negro azulado, luz ambiental violeta y azul, superficies en capas.
+/// Colores de Lanzadera 3 en el PC (style.css): negro casi neutro, superficies
+/// lisas y una sola luz, la que da el arte del juego. Lo elegido va en blanco.
 class Lz {
-  static const bg = Color(0xFF07080F);
-  static const bg2 = Color(0xFF0B0D17);
-  static const surfTop = Color(0xFF1B1E2C);
-  static const surfBot = Color(0xFF11131D);
-  static const surfHi = Color(0xFF232738);
-  static const border = Color(0x14FFFFFF);
+  static const bg = Color(0xFF0B0D12);
+  static const bg2 = Color(0xFF12151D);
+  static const surfTop = Color(0xFF1B1F29);
+  static const surfBot = Color(0xFF161A22);
+  static const surfHi = Color(0xFF272C38);
+  static const border = Color(0x17FFFFFF);
   static const text = Color(0xFFEEF1F8);
-  static const sub = Color(0xFFA0A8BE);
-  static const dim = Color(0xFF70788E);
+  static const sub = Color(0xFFA6AEBF);
+  static const dim = Color(0xFF81899B);
   static const accent = Color(0xFF7C5CFF);
   static const blue = Color(0xFF4E96FF);
   static const green = Color(0xFF40D688);
   static const red = Color(0xFFFF6270);
   static const amber = Color(0xFFFFB648);
   static const teal = Color(0xFF2CCABA);
+  static const disp = 'Barlow'; // títulos y cifras
 }
 
 ThemeData buildTheme([Color accent = Lz.accent]) {
@@ -51,8 +52,8 @@ ThemeData buildTheme([Color accent = Lz.accent]) {
       foregroundColor: Lz.text,
     ),
     textTheme: Typography.whiteMountainView.apply(bodyColor: Lz.text, displayColor: Lz.text).copyWith(
-          titleLarge: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -.2, color: Lz.text),
-          titleMedium: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Lz.text),
+          titleLarge: const TextStyle(fontFamily: Lz.disp, fontSize: 24, fontWeight: FontWeight.w700, color: Lz.text),
+          titleMedium: const TextStyle(fontFamily: Lz.disp, fontSize: 18, fontWeight: FontWeight.w600, color: Lz.text),
         ),
     cardTheme: CardThemeData(
       color: Lz.surfBot,
@@ -66,16 +67,17 @@ ThemeData buildTheme([Color accent = Lz.accent]) {
     ),
     chipTheme: ChipThemeData(
       backgroundColor: Lz.surfTop,
-      selectedColor: accent.withValues(alpha: .28),
+      selectedColor: Lz.text,
       side: const BorderSide(color: Lz.border),
       shape: const StadiumBorder(),
       labelStyle: const TextStyle(color: Lz.text, fontWeight: FontWeight.w600),
+      secondaryLabelStyle: const TextStyle(color: Lz.bg, fontWeight: FontWeight.w700),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         backgroundColor: Lz.surfBot,
-        selectedBackgroundColor: accent.withValues(alpha: .3),
-        selectedForegroundColor: Lz.text,
+        selectedBackgroundColor: Lz.text,
+        selectedForegroundColor: Lz.bg,
         foregroundColor: Lz.sub,
         side: const BorderSide(color: Lz.border),
       ),
@@ -122,7 +124,7 @@ ThemeData buildTheme([Color accent = Lz.accent]) {
   );
 }
 
-/// Fondo con luz ambiental violeta (arriba) y azul (abajo).
+/// Fondo iluminado por un solo color: el del arte del juego o el acento.
 class AmbientBackground extends StatelessWidget {
   final Widget child;
   final Color? accent;
@@ -131,38 +133,28 @@ class AmbientBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = accent ?? Theme.of(context).colorScheme.primary;
-    return DecoratedBox(
-      decoration: const BoxDecoration(color: Lz.bg),
-      child: Stack(fit: StackFit.expand, children: [
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(-.9, -1.05),
-                radius: 1.1,
-                colors: [a.withValues(alpha: .28), a.withValues(alpha: 0)],
-              ),
+    return ColoredBox(
+      color: Lz.bg,
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: a),
+        duration: const Duration(milliseconds: 900),
+        child: child,
+        builder: (_, c, child) => DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(.9, -1.1),
+              radius: 1.25,
+              colors: [c!.withValues(alpha: .30), c.withValues(alpha: 0)],
             ),
           ),
+          child: child,
         ),
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(1.1, .9),
-                radius: 1.0,
-                colors: [Lz.blue.withValues(alpha: .14), Lz.blue.withValues(alpha: 0)],
-              ),
-            ),
-          ),
-        ),
-        child,
-      ]),
+      ),
     );
   }
 }
 
-/// Tarjeta en capas (degradado sutil, borde de 1 px) como las del menú rápido del PC.
+/// Tarjeta lisa con borde de 1 px.
 /// Con [tint] toma el color de lo que representa (un modo, el acento…).
 class Bento extends StatelessWidget {
   final Widget child;
@@ -189,17 +181,12 @@ class Bento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = tint;
-    final top = t == null ? Lz.surfTop : Color.alphaBlend(t.withValues(alpha: tintStrength), Lz.surfTop);
-    final bot = t == null ? Lz.surfBot : Color.alphaBlend(t.withValues(alpha: tintStrength * .45), Lz.surfBot);
     final br = BorderRadius.circular(radius);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: br,
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [top, bot]),
-        border: Border.all(color: selected && t != null ? t : Lz.border, width: selected ? 1.6 : 1),
-        boxShadow: selected && t != null
-            ? [BoxShadow(color: t.withValues(alpha: .35), blurRadius: 22, spreadRadius: -6)]
-            : const [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8), spreadRadius: -8)],
+        color: t == null ? Lz.surfBot : Color.alphaBlend(t.withValues(alpha: tintStrength), Lz.surfBot),
+        border: Border.all(color: selected ? Lz.text : Lz.border, width: selected ? 2 : 1),
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -223,11 +210,12 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 22, 4, 10),
+        padding: const EdgeInsets.fromLTRB(4, 26, 4, 10),
         child: Row(children: [
-          Text(text.toUpperCase(),
-              style: const TextStyle(color: Lz.sub, fontSize: 12.5, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
-          const Spacer(),
+          Expanded(
+            child: Text(text,
+                style: const TextStyle(fontFamily: Lz.disp, color: Lz.text, fontSize: 20, fontWeight: FontWeight.w600)),
+          ),
           ?trailing,
         ]),
       );

@@ -14,7 +14,7 @@ void main() {
     systemNavigationBarColor: Lz.bg,
     statusBarIconBrightness: Brightness.light,
   ));
-  LzShortcuts.init();
+  LzNative.init();
   runApp(const LanzaderaApp());
 }
 

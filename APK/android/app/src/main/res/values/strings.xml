@@ -4,6 +4,15 @@
     <string name="atajo_menu_rapido_largo">Abrir el menú rápido en el PC</string>
     <string name="atajo_raton">Ratón</string>
     <string name="atajo_raton_largo">Usar el móvil como ratón</string>
-    <string name="atajo_sistema">Sistema</string>
+    <string name="atajo_sistema">PC</string>
     <string name="atajo_sistema_largo">Sonido, atajos y energía del PC</string>
+    <string name="atajo_deck">Deck</string>
+    <string name="atajo_deck_largo">Abrir el Deck</string>
+    <string name="widget_mando">Mando</string>
+    <string name="widget_mando_desc">Reproductor, volumen y menú rápido del PC</string>
+    <string name="widget_deck">Deck</string>
+    <string name="widget_deck_desc">Las ocho primeras teclas de tu Deck</string>
+    <string name="widget_juegos">Juegos</string>
+    <string name="widget_juegos_desc">Abre en el PC tus últimos juegos</string>
+    <string name="widget_vacio">Abre Lanzadera para preparar este widget</string>
 </resources>

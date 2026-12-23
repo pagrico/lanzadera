@@ -27,7 +27,7 @@ var payload []byte
 
 const (
 	appName     = "Lanzadera"
-	appVersion  = "3.1.0"
+	appVersion  = "3.2.0"
 	publisher   = "Pablo Grimao"
 	exeName     = "Lanzadera.exe"
 	uninstName  = "Desinstalar.exe"

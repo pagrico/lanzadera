@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../api.dart';
 import '../models.dart';
+import '../shortcuts.dart';
 import '../theme.dart';
 import 'home_screen.dart';
 
@@ -143,7 +144,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
     final pin = await showDialog<String>(context: context, builder: (_) => _PinDialog(pc: pc));
     if (pin == null || !mounted) return;
     try {
-      final api = await LanzaderaApi.pair(pc, pin, 'Móvil');
+      final api = await LanzaderaApi.pair(pc, pin, await LzNative.deviceName());
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => HomeScreen(api: api)), (_) => false);

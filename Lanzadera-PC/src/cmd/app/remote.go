@@ -630,12 +630,15 @@ type RemoteState struct {
 	Window     bool         `json:"window"`   // la ventana de Lanzadera está abierta
 	AudioOut   string       `json:"audioOut"` // salida de sonido en uso
 	AudioIn    string       `json:"audioIn"`  // micrófono en uso
+	MACs       []string     `json:"macs"`     // para encender el PC desde el móvil
+	Deck       bool         `json:"deck"`     // este PC entiende /r/deck, /r/run y /r/live
 }
 
 func buildRemoteState() RemoteState {
 	s := GetSettings()
 	st := RemoteState{PC: pcName(), Version: AppVersion, Accent: s.Accent, Items: []RemoteItem{}, Modes: []RemoteMode{},
-		PadMouse: padMouseOn.Load(), Volume: -1, Fullscreen: isFullscreen(), Window: mainWindow() != 0}
+		PadMouse: padMouseOn.Load(), Volume: -1, Fullscreen: isFullscreen(), Window: mainWindow() != 0,
+		MACs: homeMACs(), Deck: true}
 	for _, it := range GetItems() {
 		if it.Hidden {
 			continue
@@ -726,6 +729,41 @@ func runRemoteAction(a remoteAction) (interface{}, error) {
 		return v, SetVolume("", v)
 	case "mute":
 		return toggleMute(), nil
+	case "micMute":
+		return toggleMicMute()
+	case "mixer": // volumen de cada programa
+		return remoteMixer()
+	case "setMix":
+		var m struct {
+			Key    string
+			Volume *int
+			Mute   *bool
+		}
+		if json.Unmarshal(a.Value, &m) != nil || m.Key == "" {
+			return nil, errors.New("falta el programa")
+		}
+		v := -1
+		if m.Volume != nil {
+			v = *m.Volume
+		}
+		return nil, SetMixApp(m.Key, v, m.Mute)
+	case "hotkey":
+		ks, err := hotkeyKeys(a.str())
+		if err != nil {
+			return nil, err
+		}
+		keyCombo(ks...)
+	case "openUrl":
+		return nil, remoteOpenURL(a.str())
+	case "powerTimer":
+		var t struct {
+			Action  string
+			Minutes int
+		}
+		if json.Unmarshal(a.Value, &t) != nil {
+			return nil, errors.New("temporizador no válido")
+		}
+		return setPowerTimer(t.Action, t.Minutes)
 	case "play":
 		keyCombo(vkMediaPlay)
 	case "next":
@@ -934,15 +972,7 @@ func remoteMux() *http.ServeMux {
 	mux.HandleFunc("/r/mode", func(w http.ResponseWriter, r *http.Request) {
 		var p struct{ ID string }
 		remoteHandler(http.MethodPost, true, &p, func(*http.Request) (interface{}, error) {
-			m, ok := FindMode(p.ID)
-			if !ok {
-				return nil, errors.New("ese modo ya no existe")
-			}
-			if err := ApplyMode(m); err != nil {
-				return nil, err
-			}
-			giveFeedback(m.Name, m.Color, "")
-			return nil, nil
+			return nil, remoteApplyMode(p.ID)
 		})(w, r)
 	})
 	mux.HandleFunc("/r/action", func(w http.ResponseWriter, r *http.Request) {
@@ -950,6 +980,23 @@ func remoteMux() *http.ServeMux {
 		remoteHandler(http.MethodPost, true, &a, func(*http.Request) (interface{}, error) {
 			return runRemoteAction(a)
 		})(w, r)
+	})
+	mux.HandleFunc("/r/live", remoteHandler(http.MethodGet, true, nil, func(*http.Request) (interface{}, error) {
+		return buildRemoteLive(), nil
+	}))
+	mux.HandleFunc("/r/run", func(w http.ResponseWriter, r *http.Request) {
+		var p struct{ Steps []deckStep }
+		remoteHandler(http.MethodPost, true, &p, func(*http.Request) (interface{}, error) {
+			return runDeck(p.Steps)
+		})(w, r)
+	})
+	mux.HandleFunc("/r/deck", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			remoteHandler(http.MethodGet, true, nil, func(*http.Request) (interface{}, error) { return loadDeck() })(w, r)
+			return
+		}
+		var d json.RawMessage
+		remoteHandler(http.MethodPost, true, &d, func(*http.Request) (interface{}, error) { return nil, saveDeck(d) })(w, r)
 	})
 	mux.HandleFunc("/r/mouse", func(w http.ResponseWriter, r *http.Request) {
 		var m remoteMouse
@@ -961,11 +1008,7 @@ func remoteMux() *http.ServeMux {
 	mux.HandleFunc("/r/text", func(w http.ResponseWriter, r *http.Request) {
 		var p struct{ Text string }
 		remoteHandler(http.MethodPost, true, &p, func(*http.Request) (interface{}, error) {
-			if len([]rune(p.Text)) > 2000 {
-				return nil, errors.New("texto demasiado largo")
-			}
-			typeText(p.Text)
-			return nil, nil
+			return nil, remoteText(p.Text)
 		})(w, r)
 	})
 	mux.HandleFunc("/r/img/", func(w http.ResponseWriter, r *http.Request) {

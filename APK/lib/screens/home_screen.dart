@@ -1,19 +1,25 @@
-import 'dart:ui';
+import 'dart:async';
+import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
+import '../deck.dart';
 import '../models.dart';
 import '../shortcuts.dart';
 import '../theme.dart';
+import '../updater.dart';
 import 'connect_screen.dart';
 import 'dashboard_tab.dart';
+import 'deck_tab.dart';
 import 'library_tab.dart';
 import 'mouse_pane.dart';
 import 'remote_tab.dart';
 
-/// Pantalla principal: inicio, biblioteca, ratón y sistema, con el menú rápido en el centro.
+/// Pantalla principal: inicio, biblioteca, ratón y PC, con el Deck en el centro.
 class HomeScreen extends StatefulWidget {
   final LanzaderaApi api;
   const HomeScreen({super.key, required this.api});
@@ -22,7 +28,19 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => HomeScreenState();
 }
 
-const _tabs = ['inicio', 'biblioteca', 'raton', 'sistema'];
+/// Teclas del widget «Mando».
+final _remoteKeys = [
+  DeckKey(label: 'Menú rápido', icon: 'apps', color: Lz.accent, steps: [const DeckStep('quick')]),
+  DeckKey(label: 'Anterior', icon: 'prev', color: Lz.green, steps: [const DeckStep('prev')]),
+  DeckKey(label: 'Pausa', icon: 'play', color: Lz.green, steps: [const DeckStep('play')]),
+  DeckKey(label: 'Siguiente', icon: 'next', color: Lz.green, steps: [const DeckStep('next')]),
+  DeckKey(label: 'Micrófono', icon: 'mic_off', color: Lz.red, steps: [const DeckStep('micMute')]),
+  DeckKey(label: 'Bajar', icon: 'volume_down', color: Lz.teal, steps: [const DeckStep('voldown')]),
+  DeckKey(label: 'Subir', icon: 'volume_up', color: Lz.teal, steps: [const DeckStep('volup')]),
+  DeckKey(label: 'Silencio', icon: 'mute', color: Lz.red, steps: [const DeckStep('mute')]),
+];
+
+const _tabs = ['inicio', 'biblioteca', 'deck', 'raton', 'sistema'];
 
 class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   RemoteState? _state;
@@ -32,30 +50,46 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _phoneVpn = false;
   int _tab = 0;
 
+  /// Lo que cambia a menudo (volumen, modo, juego abierto, carga del PC…).
+  final live = ValueNotifier<LiveState?>(null);
+  Timer? _liveTimer;
+  bool _liveBusy = false;
+  int _liveMisses = 0;
+
+  Deck? deck; // null hasta que se carga
+  Color? _glow; // color del arte del juego principal
+  String _glowFrom = '';
+  final heroScroll = ValueNotifier<double>(0); // desplazamiento de Inicio, para el fondo
+
   LanzaderaApi get api => widget.api;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    LzShortcuts.pendingTab.addListener(_onShortcut);
+    LzNative.pendingTab.addListener(_onShortcut);
     _onShortcut();
     refresh();
+    _liveTimer = Timer.periodic(const Duration(seconds: 3), (_) => pollLive());
+    if (LzNative.available) Updater.instance.autoCheck();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    LzShortcuts.pendingTab.removeListener(_onShortcut);
+    LzNative.pendingTab.removeListener(_onShortcut);
+    _liveTimer?.cancel();
+    live.dispose();
+    heroScroll.dispose();
     api.close();
     super.dispose();
   }
 
   /// Un acceso directo del icono pide abrir una pestaña.
   void _onShortcut() {
-    final t = LzShortcuts.pendingTab.value;
+    final t = LzNative.pendingTab.value;
     if (t == null) return;
-    LzShortcuts.pendingTab.value = null;
+    LzNative.pendingTab.value = null;
     // «mando» era la pestaña que ahora es Sistema (accesos directos antiguos).
     final i = _tabs.indexOf(t == 'mando' ? 'sistema' : t);
     if (i >= 0) setState(() => _tab = i);
@@ -63,7 +97,31 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) refresh();
+    if (state == AppLifecycleState.resumed) {
+      refresh();
+      _liveTimer ??= Timer.periodic(const Duration(seconds: 3), (_) => pollLive());
+    } else if (state == AppLifecycleState.paused) {
+      _liveTimer?.cancel(); // en segundo plano no se gasta batería
+      _liveTimer = null;
+    }
+  }
+
+  Future<void> pollLive() async {
+    if (_liveBusy || _state?.deck != true || _loading) return;
+    _liveBusy = true;
+    try {
+      final l = await api.live();
+      if (!mounted) return;
+      live.value = l;
+      _liveMisses = 0;
+      if (_error != null) refresh(); // ha vuelto
+    } on ApiException catch (e) {
+      // Dos fallos seguidos: se ha apagado o se ha perdido la wifi.
+      if (mounted && e.network && ++_liveMisses == 2) setState(() => _error = e.message);
+    } catch (_) {
+    } finally {
+      _liveBusy = false;
+    }
   }
 
   Future<void> refresh() async {
@@ -98,7 +156,168 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _loadState() async {
     final st = await api.state();
-    if (mounted) setState(() => (_state = st, _error = null, _phoneVpn = false));
+    if (!mounted) return;
+    setState(() => (_state = st, _error = null, _phoneVpn = false));
+    if (st.macs.isNotEmpty && st.macs.join() != api.pc.macs.join()) {
+      api.pc.macs = st.macs;
+      PcStore.save(api.pc);
+    }
+    unawaited(_pickGlow());
+    unawaited(_loadDeck());
+    unawaited(pollLive());
+  }
+
+  /// Juego de la portada: el que está abierto, el último o un favorito.
+  LibItem? get heroGame {
+    final st = _state;
+    if (st == null) return null;
+    for (final id in live.value?.playing.keys ?? const <String>[]) {
+      final it = st.item(id);
+      if (it != null) return it;
+    }
+    final games = st.items.where((i) => i.isGame).toList();
+    if (games.isEmpty) return null;
+    games.sort((a, b) => b.lastPlayed.compareTo(a.lastPlayed));
+    return games.first.lastPlayed > 0 ? games.first : games.firstWhere((g) => g.favorite, orElse: () => games.first);
+  }
+
+  /// El color dominante del arte ilumina toda la app, como en el PC.
+  Future<void> _pickGlow() async {
+    final it = heroGame;
+    final img = it == null ? '' : (it.cover.isNotEmpty ? it.cover : it.hero);
+    if (img == _glowFrom) return;
+    _glowFrom = img;
+    Color? c;
+    if (img.isNotEmpty) {
+      try {
+        c = (await ColorScheme.fromImageProvider(
+                provider: ResizeImage(NetworkImage(api.imageUrl(img), headers: api.authHeaders), width: 96),
+                brightness: Brightness.dark,
+                dynamicSchemeVariant: DynamicSchemeVariant.vibrant))
+            .primary;
+        // El tono que da Material es pastel; como luz hace falta con más cuerpo.
+        final h = HSLColor.fromColor(c);
+        c = h.withSaturation(h.saturation < .12 ? h.saturation : .75).withLightness(.5).toColor();
+      } catch (_) {}
+    }
+    if (mounted && img == _glowFrom) setState(() => _glow = c);
+  }
+
+  // --- Deck ------------------------------------------------------------------
+
+  String get _deckCache => 'deck_${api.pc.id}';
+
+  /// El Deck vive en el PC; en el móvil queda una copia por si no contesta.
+  Future<void> _loadDeck() async {
+    final st = _state;
+    if (st == null || !st.deck) return;
+    final prefs = await SharedPreferences.getInstance();
+    Deck? d;
+    try {
+      final j = await api.deck();
+      d = j == null ? Deck.starter(st) : Deck.fromJson(j);
+      if (j != null) await prefs.setString(_deckCache, jsonEncode(j));
+    } on ApiException {
+      final raw = prefs.getString(_deckCache);
+      if (deck == null && raw != null) d = Deck.fromJson(jsonDecode(raw));
+    }
+    if (!mounted || d == null) return;
+    setState(() => deck = d);
+    _pushWidgets();
+  }
+
+  /// Guarda el Deck en el PC. shortcut: si dos móviles lo editan a la vez gana
+  /// el último; habría que mezclar cambios si llega a molestar.
+  Future<bool> saveDeck() async {
+    final d = deck;
+    if (d == null) return false;
+    setState(() {});
+    try {
+      await api.saveDeck(d.toJson());
+      (await SharedPreferences.getInstance()).setString(_deckCache, jsonEncode(d.toJson()));
+      _pushWidgets();
+      return true;
+    } on ApiException catch (e) {
+      toast('El Deck no se ha guardado: ${e.message}', error: true);
+      return false;
+    }
+  }
+
+  /// Pulsa una tecla del Deck.
+  Future<void> press(DeckKey k) async {
+    if (k.steps.isEmpty) return;
+    if (k.dangerous) {
+      final what = k.steps.where((s) => s.dangerous).map((s) => describeStep(s, _state!).toLowerCase()).join(' y ');
+      if (!await confirm(k.label.isEmpty ? 'Continuar' : k.label, 'Esta tecla va a $what ${api.pcName}.')) return;
+    }
+    await run(() => api.runSteps([for (final s in k.steps) s.toJson()]));
+    await Future.delayed(const Duration(milliseconds: 350));
+    pollLive();
+  }
+
+  /// Datos para los widgets de la pantalla de inicio: la primera página del
+  /// Deck y los últimos juegos.
+  void _pushWidgets() {
+    final st = _state, d = deck;
+    if (st == null || d == null || !LzNative.available) return;
+    Map<String, dynamic> key(DeckKey k) {
+      final game = k.launchId == null ? null : st.item(k.launchId!);
+      return {
+        'label': k.label,
+        'glyph': (deckIcons[k.icon] ?? Icons.bolt_rounded).codePoint,
+        'color': k.color.toARGB32(),
+        'image': game?.cover ?? '',
+        'danger': k.dangerous,
+        'steps': [for (final s in k.steps) s.toJson()],
+      };
+    }
+
+    final games = st.items.where((i) => i.isGame).toList()..sort((a, b) => b.lastPlayed.compareTo(a.lastPlayed));
+    LzNative.updateWidgets({
+      'mando': [for (final k in _remoteKeys) key(k)],
+      'deck': [for (final k in d.pages.first.keys.nonNulls.where((k) => k.steps.isNotEmpty).take(8)) key(k)],
+      'games': [
+        for (final g in games.take(8))
+          key(DeckKey(label: g.name, icon: 'game', color: g.color ?? Lz.accent, steps: [DeckStep('launch', g.id)])),
+      ],
+    });
+  }
+
+  Future<bool> confirm(String title, String text) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(title),
+          content: Text(text),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(title)),
+          ],
+        ),
+      ) ??
+      false;
+
+  bool _waking = false;
+
+  /// Enciende el PC y espera a que conteste.
+  Future<void> wake() async {
+    setState(() => _waking = true);
+    try {
+      await wakePc(api.pc);
+      for (var i = 0; i < 20 && mounted; i++) {
+        await Future.delayed(const Duration(seconds: 3));
+        try {
+          await LanzaderaApi.hello(api.host, api.port, timeout: const Duration(seconds: 2));
+          await refresh();
+          return;
+        } on ApiException catch (_) {}
+      }
+      toast('${api.pcName} no se ha encendido. Mira que tenga activado Wake-on-LAN en la BIOS.', error: true);
+    } catch (_) {
+      toast('No se ha podido mandar el aviso de encendido', error: true);
+    } finally {
+      if (mounted) setState(() => _waking = false);
+    }
   }
 
   /// El PC ha contestado «no te conozco». Antes de darlo por perdido se
@@ -242,8 +461,8 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// Cómo abrir el menú rápido sin entrar en la app.
-  void _shortcutsSheet() {
+  /// Widgets y accesos para usar el PC sin entrar en la app.
+  void shortcutsSheet() {
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
@@ -274,17 +493,32 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
-                child: Text('Atajos del menú rápido', style: Theme.of(c).textTheme.titleLarge),
+                child: Text('Widgets y atajos', style: Theme.of(c).textTheme.titleLarge),
               ),
               const Padding(
                 padding: EdgeInsets.fromLTRB(8, 0, 8, 14),
-                child: Text('Abre el menú rápido en el PC sin entrar en la app.', style: TextStyle(color: Lz.sub)),
+                child: Text('Maneja el PC desde la pantalla de inicio, sin entrar en la app.', style: TextStyle(color: Lz.sub)),
               ),
+              for (final (kind, icon, title, text) in const [
+                ('mando', Icons.settings_remote_rounded, 'Widget «Mando»', 'Reproductor, volumen, silencio y menú rápido.'),
+                ('deck', Icons.grid_view_rounded, 'Widget «Deck»', 'Las ocho primeras teclas de tu Deck.'),
+                ('juegos', Icons.sports_esports_rounded, 'Widget «Juegos»', 'Tus últimos juegos, con su carátula.'),
+              ])
+                step(icon, title, text,
+                    action: FilledButton.tonalIcon(
+                      onPressed: () async {
+                        if (!await LzNative.pinWidget(kind)) {
+                          toast('Mantén pulsada la pantalla de inicio y busca Lanzadera en Widgets');
+                        }
+                      },
+                      icon: const Icon(Icons.add),
+                      label: const Text('Añadir widget'),
+                    )),
               step(Icons.toggle_on_outlined, 'Ajustes rápidos',
                   'Un botón «Menú rápido» en la cortina de notificaciones, junto al wifi y la linterna.',
                   action: FilledButton.tonalIcon(
                     onPressed: () async {
-                      final hint = await LzShortcuts.addQuickSettingsTile();
+                      final hint = await LzNative.addQuickSettingsTile();
                       if (hint != null && c.mounted) {
                         showDialog(
                           context: c,
@@ -303,14 +537,14 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   'Un icono que solo abre el menú rápido del PC.',
                   action: FilledButton.tonalIcon(
                     onPressed: () async {
-                      final ok = await LzShortcuts.pinHomeShortcut();
+                      final ok = await LzNative.pinHomeShortcut();
                       if (!ok) toast('Este móvil no permite añadirlo desde aquí', error: true);
                     },
                     icon: const Icon(Icons.add),
                     label: const Text('Añadir icono'),
                   )),
               step(Icons.touch_app_outlined, 'Mantener pulsado el icono de Lanzadera',
-                  'Aparecen «Menú rápido», «Ratón» y «Sistema». También puedes arrastrarlos a la pantalla de inicio.'),
+                  'Aparecen «Menú rápido», «Deck», «Ratón» y «PC». También puedes arrastrarlos a la pantalla de inicio.'),
             ]),
           ),
         );
@@ -346,6 +580,28 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   // --- Interfaz --------------------------------------------------------------
 
+  void goTo(String tab) {
+    HapticFeedback.selectionClick();
+    setState(() => _tab = _tabs.indexOf(tab));
+  }
+
+  void _menu(String v) {
+    switch (v) {
+      case 'show':
+        run(() => api.action('show'), done: 'Abriendo Lanzadera en el PC');
+      case 'tv':
+        run(() => api.action('tv'), done: 'Lanzadera a pantalla completa');
+      case 'minimize':
+        run(() => api.action('minimize'));
+      case 'shortcuts':
+        shortcutsSheet();
+      case 'switch':
+        _switchPc();
+      case 'disconnect':
+        _disconnect();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = _state;
@@ -353,16 +609,23 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final online = _error == null && st != null;
 
     final Widget body;
-    if (st == null) {
+    if (!online) {
       body = _searching
           ? _Searching(name: api.pcName)
           : _error == null
               ? const Center(child: CircularProgressIndicator())
-              : _ErrorView(message: _error!, phoneVpn: _phoneVpn, onRetry: refresh, onSwitch: _switchPc);
+              : _ErrorView(
+                  message: _error!,
+                  phoneVpn: _phoneVpn,
+                  onRetry: refresh,
+                  onSwitch: _switchPc,
+                  onWake: api.pc.macs.isEmpty ? null : wake,
+                  waking: _waking);
     } else {
       body = IndexedStack(index: _tab, children: [
         DashboardTab(home: this, state: st),
         LibraryTab(home: this, items: st.items),
+        DeckTab(home: this, state: st),
         Center(
           child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: MousePane(home: this)),
         ),
@@ -373,47 +636,30 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Theme(
       data: buildTheme(accent),
       child: AmbientBackground(
-        accent: accent,
+        accent: _glow ?? accent,
         child: Scaffold(
-          body: SafeArea(
-            bottom: false,
-            child: Column(children: [
-              _TopBar(
-                name: api.pcName,
-                online: online,
-                loading: _loading,
-                onSwitch: _switchPc,
-                onRefresh: refresh,
-                onMenu: (v) {
-                  switch (v) {
-                    case 'show':
-                      run(() => api.action('show'), done: 'Abriendo Lanzadera en el PC');
-                    case 'tv':
-                      run(() => api.action('tv'), done: 'Lanzadera a pantalla completa');
-                    case 'minimize':
-                      run(() => api.action('minimize'));
-                    case 'shortcuts':
-                      _shortcutsSheet();
-                    case 'switch':
-                      _switchPc();
-                    case 'disconnect':
-                      _disconnect();
-                  }
-                },
+          body: Stack(children: [
+            if (online && _tab == 0)
+              ValueListenableBuilder(
+                valueListenable: live,
+                builder: (_, _, _) => HeroBackdrop(api: api, item: heroGame, scroll: heroScroll),
               ),
-              Expanded(child: body),
-            ]),
-          ),
-          bottomNavigationBar: _NavCapsule(
-            index: _tab,
-            enabled: st != null,
-            onSelect: (i) {
-              HapticFeedback.selectionClick();
-              setState(() => _tab = i);
-            },
-            onQuick: quickMenu,
-            onQuickLong: _shortcutsSheet,
-          ),
+            SafeArea(
+              bottom: false,
+              child: Column(children: [
+                _TopBar(
+                  name: api.pcName,
+                  online: online,
+                  loading: _loading,
+                  onSwitch: _switchPc,
+                  onRefresh: refresh,
+                  onMenu: _menu,
+                ),
+                Expanded(child: body),
+              ]),
+            ),
+          ]),
+          bottomNavigationBar: _NavBar(index: _tab, enabled: online, onSelect: (i) => goTo(_tabs[i])),
         ),
       ),
     );
@@ -437,44 +683,34 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 4, 4),
+      padding: const EdgeInsets.fromLTRB(12, 6, 4, 4),
       child: Row(children: [
-        const LzLogo(size: 36),
-        const SizedBox(width: 10),
         // Tocar el PC = cambiar de PC
         Expanded(
           child: Align(
             alignment: Alignment.centerLeft,
             child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: onSwitch,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Row(mainAxisSize: MainAxisSize.min, children: [
+              borderRadius: BorderRadius.circular(14),
+              onTap: onSwitch,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(color: online ? Lz.green : Lz.red, shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 10),
                   Flexible(
                     child: Text(name,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -.2)),
+                        semanticsLabel: '$name, ${online ? 'conectado' : 'sin conexión'}',
+                        style: const TextStyle(fontFamily: Lz.disp, fontSize: 20, fontWeight: FontWeight.w600)),
                   ),
                   const Icon(Icons.expand_more_rounded, color: Lz.sub),
                 ]),
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: online ? Lz.green : Lz.red,
-                      shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: (online ? Lz.green : Lz.red).withValues(alpha: .6), blurRadius: 6)],
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(online ? 'Conectado' : 'Sin conexión', style: const TextStyle(color: Lz.sub, fontSize: 12.5)),
-                ]),
-              ]),
+              ),
             ),
-          ),
           ),
         ),
         IconButton(
@@ -485,6 +721,7 @@ class _TopBar extends StatelessWidget {
               : const Icon(Icons.refresh_rounded),
         ),
         PopupMenuButton<String>(
+          tooltip: 'Más opciones',
           icon: const Icon(Icons.more_vert_rounded),
           onSelected: onMenu,
           itemBuilder: (_) => const [
@@ -492,7 +729,7 @@ class _TopBar extends StatelessWidget {
             PopupMenuItem(value: 'tv', child: ListTile(leading: Icon(Icons.tv), title: Text('Lanzadera en modo TV'))),
             PopupMenuItem(value: 'minimize', child: ListTile(leading: Icon(Icons.minimize), title: Text('Minimizar Lanzadera'))),
             PopupMenuDivider(),
-            PopupMenuItem(value: 'shortcuts', child: ListTile(leading: Icon(Icons.bolt), title: Text('Atajos del menú rápido'))),
+            PopupMenuItem(value: 'shortcuts', child: ListTile(leading: Icon(Icons.widgets_outlined), title: Text('Widgets y atajos'))),
             PopupMenuItem(value: 'switch', child: ListTile(leading: Icon(Icons.swap_horiz), title: Text('Cambiar de PC'))),
             PopupMenuItem(value: 'disconnect', child: ListTile(leading: Icon(Icons.link_off), title: Text('Desconectar este móvil'))),
           ],
@@ -502,19 +739,12 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// Barra inferior flotante tipo cápsula con el menú rápido en el centro.
-class _NavCapsule extends StatelessWidget {
+/// Barra inferior. El Deck, en el centro, es una tecla de verdad.
+class _NavBar extends StatelessWidget {
   final int index;
   final bool enabled;
   final ValueChanged<int> onSelect;
-  final VoidCallback onQuick, onQuickLong;
-  const _NavCapsule({
-    required this.index,
-    required this.enabled,
-    required this.onSelect,
-    required this.onQuick,
-    required this.onQuickLong,
-  });
+  const _NavBar({required this.index, required this.enabled, required this.onSelect});
 
   @override
   Widget build(BuildContext context) {
@@ -522,103 +752,109 @@ class _NavCapsule extends StatelessWidget {
     Widget item(int i, IconData icon, IconData sel, String label) {
       final on = i == index;
       return Expanded(
-        child: InkResponse(
-          onTap: enabled ? () => onSelect(i) : null,
-          radius: 36,
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              decoration: BoxDecoration(
-                color: on ? accent.withValues(alpha: .22) : Colors.transparent,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Icon(on ? sel : icon, color: on ? Lz.text : Lz.dim, size: 24),
-            ),
-            const SizedBox(height: 4),
-            Text(label,
-                style: TextStyle(
-                    fontSize: 11.5, fontWeight: on ? FontWeight.w700 : FontWeight.w500, color: on ? Lz.text : Lz.dim)),
-          ]),
+        child: Semantics(
+          selected: on,
+          button: true,
+          child: InkResponse(
+            onTap: enabled ? () => onSelect(i) : null,
+            radius: 38,
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(on ? sel : icon, color: on ? Lz.text : Lz.dim, size: 25),
+              const SizedBox(height: 4),
+              Text(label,
+                  maxLines: 1,
+                  textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
+                  style: TextStyle(
+                      fontSize: 12, fontWeight: on ? FontWeight.w700 : FontWeight.w500, color: on ? Lz.text : Lz.dim)),
+            ]),
+          ),
         ),
       );
     }
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+    final deckOn = index == 2;
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: Lz.bg2, border: Border(top: BorderSide(color: Lz.border))),
+      child: SafeArea(
+        top: false,
         child: SizedBox(
-          height: 76,
-          child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
-            Positioned.fill(
-              top: 6,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(30),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Lz.surfTop.withValues(alpha: .82),
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: Lz.border),
-                    ),
-                    child: Row(children: [
-                      item(0, Icons.space_dashboard_outlined, Icons.space_dashboard_rounded, 'Inicio'),
-                      item(1, Icons.grid_view_outlined, Icons.grid_view_rounded, 'Biblioteca'),
-                      const SizedBox(width: 76),
-                      item(2, Icons.mouse_outlined, Icons.mouse_rounded, 'Ratón'),
-                      item(3, Icons.tune_outlined, Icons.tune_rounded, 'Sistema'),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
-            // Menú rápido: el botón protagonista
-            Positioned(
-              top: -14,
-              child: Tooltip(
-                message: 'Menú rápido del PC (mantén pulsado para ver atajos)',
-                child: GestureDetector(
-                  onLongPress: onQuickLong,
-                  // El brillo va en una capa redonda por debajo: dentro del
-                  // Material quedaba recortado en cuadrado.
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(color: accent.withValues(alpha: .5), blurRadius: 20, spreadRadius: -4),
-                        const BoxShadow(color: Color(0x99000000), blurRadius: 10, offset: Offset(0, 4)),
-                      ],
-                    ),
-                    child: Container(
-                      width: 66,
-                      height: 66,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Color.lerp(accent, Colors.white, .15)!, Color.lerp(accent, Lz.blue, .55)!],
-                        ),
-                        border: Border.all(color: Colors.white.withValues(alpha: .18), width: 1.5),
-                      ),
-                      child: Material(
-                        type: MaterialType.transparency,
-                        shape: const CircleBorder(),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: enabled ? onQuick : null,
-                          child: const Icon(Icons.apps_rounded, color: Colors.white, size: 30),
+          height: 70,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Row(children: [
+                item(0, Icons.home_outlined, Icons.home_rounded, 'Inicio'),
+                item(1, Icons.sports_esports_outlined, Icons.sports_esports_rounded, 'Juegos'),
+                SizedBox(
+                  width: 84,
+                  child: Center(
+                    child: Tooltip(
+                      message: 'Deck',
+                      child: Semantics(
+                        selected: deckOn,
+                        button: true,
+                        label: 'Deck',
+                        child: GestureDetector(
+                          onTap: enabled ? () => onSelect(2) : null,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            width: 58,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              color: deckOn ? Lz.text : accent,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: Colors.white.withValues(alpha: .25)),
+                            ),
+                            child: Icon(Icons.grid_view_rounded, size: 28, color: deckOn ? Lz.bg : Colors.white),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
+                item(3, Icons.mouse_outlined, Icons.mouse_rounded, 'Ratón'),
+                item(4, Icons.tune_outlined, Icons.tune_rounded, 'PC'),
+              ]),
             ),
-          ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Arte del juego detrás de la cabecera de Inicio. Se queda atrás y se apaga al bajar.
+class HeroBackdrop extends StatelessWidget {
+  final LanzaderaApi api;
+  final LibItem? item;
+  final ValueListenable<double> scroll;
+  const HeroBackdrop({super.key, required this.api, required this.item, required this.scroll});
+
+  @override
+  Widget build(BuildContext context) {
+    final it = item;
+    final img = it == null ? '' : (it.hero.isNotEmpty ? it.hero : it.cover);
+    if (img.isEmpty) return const SizedBox();
+    return ValueListenableBuilder(
+      valueListenable: scroll,
+      builder: (_, off, child) => Positioned(
+        top: -off * .45,
+        left: 0,
+        right: 0,
+        height: 430,
+        child: Opacity(opacity: (1 - off / 340).clamp(0, 1), child: child),
+      ),
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (r) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: [0, .22, .55, 1],
+          colors: [Color(0x59000000), Color(0xE6000000), Color(0xCC000000), Color(0x00000000)],
+        ).createShader(r),
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 500),
+          child: SizedBox.expand(key: ValueKey(img), child: LzNetImage(api: api, name: img)),
         ),
       ),
     );
@@ -643,7 +879,15 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final bool phoneVpn;
   final VoidCallback onRetry, onSwitch;
-  const _ErrorView({required this.message, required this.phoneVpn, required this.onRetry, required this.onSwitch});
+  final VoidCallback? onWake; // null si no se sabe la dirección física del PC
+  final bool waking;
+  const _ErrorView(
+      {required this.message,
+      required this.phoneVpn,
+      required this.onRetry,
+      required this.onSwitch,
+      required this.onWake,
+      required this.waking});
 
   @override
   Widget build(BuildContext context) => Center(
@@ -660,8 +904,20 @@ class _ErrorView extends StatelessWidget {
             Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, height: 1.4)),
             if (phoneVpn) ...[const SizedBox(height: 16), const VpnHint()],
             const SizedBox(height: 24),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size(200, 50)),
+            if (onWake != null || waking) ...[
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                    minimumSize: const Size(220, 54), backgroundColor: Lz.text, foregroundColor: Lz.bg),
+                onPressed: waking ? null : onWake,
+                icon: waking
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.power_settings_new_rounded),
+                label: Text(waking ? 'Encendiendo…' : 'Encender el PC'),
+              ),
+              const SizedBox(height: 10),
+            ],
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(220, 50)),
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
               label: const Text('Reintentar'),

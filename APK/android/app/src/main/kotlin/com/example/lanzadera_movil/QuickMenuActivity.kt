@@ -11,7 +11,7 @@ class QuickMenuActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val app = applicationContext
-        QuickMenu.send(app, "quick") { _, msg -> QuickMenu.toast(app, msg) }
+        QuickMenu.openMenu(app) { _, msg -> QuickMenu.toast(app, msg) }
         finish()
     }
 }

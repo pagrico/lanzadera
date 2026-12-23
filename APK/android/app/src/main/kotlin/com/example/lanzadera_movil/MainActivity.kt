@@ -7,6 +7,8 @@ import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.provider.Settings
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -32,6 +34,24 @@ class MainActivity : FlutterActivity() {
                 }
                 "anadirAjustesRapidos" -> result.success(requestTile())
                 "anadirAccesoDirecto" -> result.success(pinShortcut())
+                "anadirWidget" -> result.success(LzWidgets.pin(this, call.arguments as String))
+                "actualizarWidgets" -> {
+                    LzWidgets.store(this, call.arguments as String)
+                    result.success(null)
+                }
+                "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
+                "nombreMovil" -> result.success(deviceName())
+                "pantallaEncendida" -> {
+                    if (call.arguments == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    result.success(null)
+                }
+                "puedeInstalar" -> result.success(AppUpdate.canInstall(this))
+                "pedirPermisoInstalar" -> {
+                    AppUpdate.askPermission(this)
+                    result.success(null)
+                }
+                "instalar" -> AppUpdate.install(this, call.argument("ruta")!!, call.argument("sha256")!!, result)
                 else -> result.notImplemented()
             }
         }
@@ -42,6 +62,10 @@ class MainActivity : FlutterActivity() {
         setIntent(intent)
         intent.getStringExtra(EXTRA_TAB)?.let { channel?.invokeMethod("abrir", it) }
     }
+
+    /** «Pixel 8», «TCL 55C735»… para distinguir cada móvil en el PC. */
+    private fun deviceName(): String =
+        Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME)?.ifBlank { null } ?: Build.MODEL ?: "Móvil"
 
     /** Android 13+: el sistema pregunta si se añade el botón a los ajustes rápidos. */
     private fun requestTile(): Boolean {

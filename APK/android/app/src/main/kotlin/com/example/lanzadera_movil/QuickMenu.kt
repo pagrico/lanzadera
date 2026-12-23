@@ -47,39 +47,45 @@ object QuickMenu {
         )
     }
 
-    /** Envía una acción («quick» abre el menú rápido) y avisa con un mensaje. */
-    fun send(ctx: Context, action: String, done: (ok: Boolean, msg: String) -> Unit) {
+    /** Abre el menú rápido en el PC y avisa con un mensaje. */
+    fun openMenu(ctx: Context, done: (ok: Boolean, msg: String) -> Unit) =
+        post(ctx, "action", JSONObject().put("action", "quick").put("value", JSONObject.NULL)) { err, pc ->
+            done(err == null, err ?: "Menú rápido en $pc")
+        }
+
+    /** Manda una orden al PC. [done] recibe el error (null si ha ido bien) y el nombre del PC. */
+    fun post(ctx: Context, path: String, body: JSONObject, done: (error: String?, pc: String) -> Unit) {
         val app = ctx.applicationContext
         val main = Handler(Looper.getMainLooper())
         val pc = currentPc(app)
         if (pc == null) {
-            main.post { done(false, "Abre Lanzadera y empareja un PC primero") }
+            main.post { done("Abre Lanzadera y empareja un PC primero", "") }
             return
         }
         Thread {
-            val (ok, msg) = try {
-                val c = URL("http://${pc.host}:${pc.port}/r/action").openConnection() as HttpURLConnection
+            val error = try {
+                val c = URL("http://${pc.host}:${pc.port}/r/$path").openConnection() as HttpURLConnection
                 c.connectTimeout = 3000
-                c.readTimeout = 4000
+                c.readTimeout = 5000
                 c.requestMethod = "POST"
                 c.doOutput = true
                 c.setRequestProperty("Content-Type", "application/json")
                 c.setRequestProperty("X-Lanzadera-Token", pc.token)
-                val body = JSONObject().put("action", action).put("value", JSONObject.NULL).toString()
-                c.outputStream.use { it.write(body.toByteArray()) }
+                c.outputStream.use { it.write(body.toString().toByteArray()) }
                 val code = c.responseCode
                 val text = (if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
                 c.disconnect()
-                val good = code == 200 && runCatching { JSONObject(text).optBoolean("ok") }.getOrDefault(false)
+                val res = runCatching { JSONObject(text) }.getOrNull()
                 when {
-                    good -> true to "Menú rápido en ${pc.name}"
-                    code == 401 -> false to "${pc.name} ya no reconoce este móvil: abre la app para emparejarlo"
-                    else -> false to "${pc.name} no ha podido abrir el menú rápido"
+                    code == 401 -> "${pc.name} no reconoce este móvil: abre la app para emparejarlo"
+                    code == 404 -> "Actualiza Lanzadera en ${pc.name}"
+                    code == 200 && res?.optBoolean("ok") == true -> null
+                    else -> res?.optString("error")?.ifEmpty { null } ?: "${pc.name} no ha podido hacerlo"
                 }
             } catch (e: Exception) {
-                false to "No se encuentra ${pc.name}. Abre la app para reconectar"
+                "No se encuentra ${pc.name}. ¿Está encendido?"
             }
-            main.post { done(ok, msg) }
+            main.post { done(error, pc.name) }
         }.start()
     }
 

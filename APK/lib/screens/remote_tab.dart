@@ -1,13 +1,12 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../models.dart';
 import '../theme.dart';
-import 'audio_sheet.dart';
 import 'home_screen.dart';
+import 'sound_panel.dart';
+import 'update_card.dart';
 
-/// Sistema: sonido, ratón con el mando, atajos de Windows y energía.
+/// PC: reproductor, sonido, atajos de Windows, energía y la propia app.
 class SystemTab extends StatelessWidget {
   final HomeScreenState home;
   final RemoteState state;
@@ -35,113 +34,64 @@ class _SystemPane extends StatefulWidget {
 }
 
 class _SystemPaneState extends State<_SystemPane> {
-  late double _vol = widget.state.volume.clamp(0, 100).toDouble();
-  late bool _muted = widget.state.muted;
-  late bool _padMouse = widget.state.padMouse;
-  Timer? _volTimer;
-
-  @override
-  void didUpdateWidget(_SystemPane old) {
-    super.didUpdateWidget(old);
-    if (old.state != widget.state) {
-      _vol = widget.state.volume.clamp(0, 100).toDouble();
-      _muted = widget.state.muted;
-      _padMouse = widget.state.padMouse;
-    }
-  }
-
-  @override
-  void dispose() {
-    _volTimer?.cancel();
-    super.dispose();
-  }
-
   HomeScreenState get home => widget.home;
 
-  void _setVolume(double v) {
-    setState(() => _vol = v);
-    _volTimer?.cancel();
-    _volTimer = Timer(const Duration(milliseconds: 120), () => home.api.action('volume', v.round()).catchError((_) {}));
-  }
-
-  Future<void> _step(String a) async {
-    final v = await home.run(() => home.api.action(a));
-    if (v is num && mounted) setState(() => (_vol = v.toDouble(), _muted = false));
-  }
-
   Future<void> _confirm(String title, String text, String action, {Object? value}) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(title),
-        content: Text(text),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(title)),
-        ],
-      ),
-    );
-    if (ok == true) home.run(() => home.api.action(action, value), done: 'Hecho');
+    if (await home.confirm(title, text)) home.run(() => home.api.action(action, value), done: 'Hecho');
   }
+
+  Future<void> _timer(String action, int minutes) async {
+    await home.run(() => home.api.action('powerTimer', {'action': action, 'minutes': minutes}),
+        done: minutes == 0 ? 'Temporizador cancelado' : 'Temporizador puesto');
+    home.pollLive();
+  }
+
+  void _pickTimer() => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (c) => SafeArea(child: TimerPicker(onPick: (a, m) {
+                  Navigator.pop(c);
+                  _timer(a, m);
+                })),
+      );
 
   @override
   Widget build(BuildContext context) {
     final pc = home.api.pcName;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-      const SectionTitle('Sonido'),
+      const SectionTitle('Reproductor'),
       Bento(
-        padding: const EdgeInsets.fromLTRB(8, 8, 16, 14),
-        child: Column(children: [
-          Row(children: [
-            IconButton(
-              onPressed: () async {
-                final m = await home.run(() => home.api.action('mute'));
-                if (m is bool && mounted) setState(() => _muted = m);
-              },
-              icon: Icon(_muted ? Icons.volume_off_rounded : Icons.volume_up_rounded, color: _muted ? Lz.red : Lz.text),
-            ),
-            Expanded(
-              child: Slider(
-                value: _vol,
-                max: 100,
-                divisions: 50,
-                label: '${_vol.round()} %',
-                onChanged: widget.state.volume < 0 ? null : _setVolume,
-              ),
-            ),
-            SizedBox(
-              width: 46,
-              child: Text(_muted ? 'Mudo' : '${_vol.round()}%',
-                  textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w700)),
-            ),
-          ]),
-          const SizedBox(height: 4),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            _CircleBtn(icon: Icons.volume_down_rounded, onTap: () => _step('voldown')),
-            _CircleBtn(icon: Icons.skip_previous_rounded, onTap: () => home.run(() => home.api.action('prev'))),
-            _CircleBtn(icon: Icons.play_arrow_rounded, big: true, onTap: () => home.run(() => home.api.action('play'))),
-            _CircleBtn(icon: Icons.skip_next_rounded, onTap: () => home.run(() => home.api.action('next'))),
-            _CircleBtn(icon: Icons.volume_up_rounded, onTap: () => _step('volup')),
-          ]),
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          _CircleBtn(icon: Icons.skip_previous_rounded, label: 'Anterior', onTap: () => home.run(() => home.api.action('prev'))),
+          _CircleBtn(
+              icon: Icons.play_arrow_rounded,
+              label: 'Reproducir o pausar',
+              big: true,
+              onTap: () => home.run(() => home.api.action('play'))),
+          _CircleBtn(icon: Icons.skip_next_rounded, label: 'Siguiente', onTap: () => home.run(() => home.api.action('next'))),
         ]),
       ),
+      const SectionTitle('Sonido'),
+      SoundPanel(home: home, state: widget.state, mixer: true),
       const SizedBox(height: 10),
-      AudioCard(home: home, state: widget.state),
-      const SizedBox(height: 10),
-      Bento(
-        tint: _padMouse ? Lz.green : null,
-        tintStrength: .2,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: SwitchListTile(
-          title: const Text('Ratón con el mando', style: TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: const Text('El mando de Xbox maneja Windows'),
-          secondary: Icon(Icons.sports_esports_rounded, color: _padMouse ? Lz.green : Lz.sub),
-          value: _padMouse,
-          onChanged: (v) async {
-            setState(() => _padMouse = v);
-            await home.run(() => home.api.action('padMouse', v));
-          },
-        ),
+      ValueListenableBuilder(
+        valueListenable: home.live,
+        builder: (_, l, _) {
+          final on = l?.padMouse ?? widget.state.padMouse;
+          return Bento(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            child: SwitchListTile(
+              title: const Text('Ratón con el mando', style: TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: const Text('El mando de Xbox maneja Windows'),
+              secondary: Icon(Icons.sports_esports_rounded, color: on ? Lz.green : Lz.sub),
+              value: on,
+              onChanged: (v) async {
+                await home.run(() => home.api.action('padMouse', v));
+                widget.state.deck ? home.pollLive() : home.refresh();
+              },
+            ),
+          );
+        },
       ),
       const SectionTitle('Atajos'),
       // Recuadros de alto fijo: no crecen con el ancho de la pantalla.
@@ -149,7 +99,7 @@ class _SystemPaneState extends State<_SystemPane> {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 130,
+          maxCrossAxisExtent: 190,
           mainAxisExtent: 78,
           mainAxisSpacing: 10,
           crossAxisSpacing: 10,
@@ -166,6 +116,36 @@ class _SystemPaneState extends State<_SystemPane> {
         ],
       ),
       const SectionTitle('Energía'),
+      if (widget.state.deck)
+        ValueListenableBuilder(
+          valueListenable: home.live,
+          builder: (_, l, _) {
+            final at = l?.timerAt;
+            final hm = at == null ? '' : '${at.hour}:${'${at.minute}'.padLeft(2, '0')}';
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Bento(
+                tint: at == null ? null : Lz.amber,
+                onTap: at == null ? _pickTimer : null,
+                child: Row(children: [
+                  const Icon(Icons.timer_rounded, color: Lz.amber),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(at == null ? 'Apagar dentro de un rato' : 'Se ${l!.timerSleep ? 'suspenderá' : 'apagará'} a las $hm',
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      Text(at == null ? 'Para dormirte viendo una serie' : 'El PC avisa un minuto antes',
+                          style: const TextStyle(color: Lz.sub, fontSize: 13)),
+                    ]),
+                  ),
+                  at == null
+                      ? const Icon(Icons.chevron_right_rounded, color: Lz.dim)
+                      : TextButton(onPressed: () => _timer('', 0), child: const Text('Cancelar')),
+                ]),
+              ),
+            );
+          },
+        ),
       Row(children: [
         Expanded(
           child: _PowerBtn(Icons.lock_rounded, 'Bloquear', Lz.blue,
@@ -195,32 +175,88 @@ class _SystemPaneState extends State<_SystemPane> {
           label: const Text('Cerrar sesión de Windows'),
         ),
       ),
+      const SectionTitle('Esta app'),
+      const UpdateCard(),
+      const SizedBox(height: 10),
+      Bento(
+        onTap: home.shortcutsSheet,
+        child: const Row(children: [
+          Icon(Icons.widgets_rounded),
+          SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Widgets y atajos', style: TextStyle(fontWeight: FontWeight.w700)),
+              Text('El PC desde la pantalla de inicio del móvil', style: TextStyle(color: Lz.sub, fontSize: 13)),
+            ]),
+          ),
+          Icon(Icons.chevron_right_rounded, color: Lz.dim),
+        ]),
+      ),
     ]);
   }
 }
 
 class _CircleBtn extends StatelessWidget {
   final IconData icon;
+  final String label;
   final VoidCallback onTap;
   final bool big;
-  const _CircleBtn({required this.icon, required this.onTap, this.big = false});
+  const _CircleBtn({required this.icon, required this.label, required this.onTap, this.big = false});
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
-    return Material(
-      color: big ? accent : Lz.surfHi,
-      shape: const CircleBorder(side: BorderSide(color: Lz.border)),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.all(big ? 14 : 11),
-          child: Icon(icon, size: big ? 28 : 22, color: big ? Colors.white : Lz.text),
-        ),
+    return IconButton(
+      tooltip: label,
+      onPressed: onTap,
+      style: IconButton.styleFrom(
+        fixedSize: Size.square(big ? 72 : 58),
+        backgroundColor: big ? Lz.text : Lz.surfHi,
+        foregroundColor: big ? Lz.bg : Lz.text,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(big ? 24 : 20)),
       ),
+      icon: Icon(icon, size: big ? 38 : 28),
     );
   }
+}
+
+/// Elegir cuándo y cómo se apaga el PC. También lo usa el editor del Deck.
+class TimerPicker extends StatefulWidget {
+  final void Function(String action, int minutes) onPick;
+  const TimerPicker({super.key, required this.onPick});
+
+  @override
+  State<TimerPicker> createState() => _TimerPickerState();
+}
+
+class _TimerPickerState extends State<TimerPicker> {
+  bool _sleep = false;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Apagar dentro de un rato', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 14),
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: false, label: Text('Apagar')),
+              ButtonSegment(value: true, label: Text('Suspender')),
+            ],
+            selected: {_sleep},
+            onSelectionChanged: (s) => setState(() => _sleep = s.first),
+          ),
+          const SizedBox(height: 14),
+          Wrap(spacing: 10, runSpacing: 10, children: [
+            for (final m in const [15, 30, 45, 60, 90, 120, 180])
+              ActionChip(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                label: Text(m < 60 ? '$m min' : '${m ~/ 60} h${m % 60 == 0 ? '' : ' ${m % 60} min'}'),
+                onPressed: () => widget.onPick(_sleep ? 'sleep' : 'shutdown', m),
+              ),
+          ]),
+        ]),
+      );
 }
 
 class _Tile extends StatelessWidget {
