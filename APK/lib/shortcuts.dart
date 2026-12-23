@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// Lo que solo sabe hacer Android (MainActivity.kt): accesos directos, botón de
-/// ajustes rápidos, widgets y pantalla encendida.
+/// ajustes rápidos, widgets, instalar actualizaciones y pantalla encendida.
 class LzNative {
   static const _ch = MethodChannel('lanzadera/atajos');
 
@@ -37,6 +37,21 @@ class LzNative {
   static Future<String> deviceName() async => await _call<String>('nombreMovil') ?? 'Móvil';
 
   static Future<void> keepAwake(bool on) => _call<void>('pantallaEncendida', on);
+
+  // --- Actualizaciones ---------------------------------------------------------
+
+  static Future<bool> canInstall() async => await _call<bool>('puedeInstalar') ?? false;
+  static Future<void> askInstallPermission() => _call<void>('pedirPermisoInstalar');
+
+  /// Instala el APK. Devuelve null si ha ido bien o el motivo del fallo.
+  static Future<String?> install(String path, String sha256) async {
+    if (!available) return 'Solo se puede actualizar en Android.';
+    try {
+      return await _ch.invokeMethod<String>('instalar', {'ruta': path, 'sha256': sha256});
+    } catch (_) {
+      return 'Android no ha podido instalar la versión nueva.';
+    }
+  }
 
   // --- Widgets y accesos directos ----------------------------------------------
 

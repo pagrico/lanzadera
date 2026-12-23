@@ -12,6 +12,7 @@ import '../demo.dart';
 import '../models.dart';
 import '../shortcuts.dart';
 import '../theme.dart';
+import '../updater.dart';
 import 'connect_screen.dart';
 import 'dashboard_tab.dart';
 import 'deck_tab.dart';
@@ -71,6 +72,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _onShortcut();
     refresh();
     _liveTimer = Timer.periodic(const Duration(seconds: 3), (_) => pollLive());
+    if (LzNative.available) Updater.instance.autoCheck();
   }
 
   @override

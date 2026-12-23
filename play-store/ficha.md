@@ -1,6 +1,8 @@
 # Lanzadera en Google Play
 
-Todo lo que pide Play Console, listo para copiar. El archivo que se sube es `Lanzadera (movil).aab`, en la carpeta del proyecto. Se genera con `APK/compilar-movil.bat`.
+**Aparcado el 23 de diciembre de 2026**: de momento la app se reparte solo por GitHub. Aquí queda lo que pide Play Console, listo para copiar.
+
+Antes de subirla hay que **quitar el actualizador propio**, porque Google lo prohíbe: `updater.dart`, `update_card.dart`, `AppUpdate.kt`, los dos permisos de instalación del manifiesto y lo que dice la política de privacidad sobre GitHub. El commit `f31e613` es la versión preparada para Play. El archivo que se sube se genera con `flutter build appbundle --release`.
 
 ## 1. Crear la app
 
@@ -108,8 +110,8 @@ The demo runs inside the phone. Home screen widgets need a real paired PC.
 ## 6. Cada versión nueva
 
 1. Sube `version:` en `APK/pubspec.yaml`. El número que va detrás del `+` tiene que ser siempre mayor.
-2. Ejecuta `APK/compilar-movil.bat`.
-3. Sube `Lanzadera (movil).aab` en Play Console. A los móviles les llega solo.
+2. Ejecuta `flutter build appbundle --release` en la carpeta `APK`.
+3. Sube `APK/build/app/outputs/bundle/release/app-release.aab` en Play Console. A los móviles les llega solo.
 
 Novedades de la 3.3.0 (máx. 500):
 

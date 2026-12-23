@@ -2,7 +2,7 @@
 
 Aplicación Lanzadera para Android (es.lanzadera.movil), publicada por el proyecto Lanzadera: github.com/pagrico/lanzadera. En vigor desde el 23 de diciembre de 2026.
 
-**En pocas palabras:** la app no recoge datos para nosotros ni para nadie. No tiene cuentas, anuncios ni estadísticas de uso. Solo habla con tu propio PC, por la red de tu casa.
+**En pocas palabras:** la app no recoge datos para nosotros ni para nadie. No tiene cuentas, anuncios ni estadísticas de uso. Habla con tu propio PC, por la red de tu casa, y pregunta a GitHub si hay una versión nueva.
 
 ## Qué guarda en el móvil
 
@@ -20,7 +20,9 @@ Tu PC guarda el nombre del móvil, cuándo se conectó por última vez, tu Deck 
 
 ## Con quién se comparte
 
-Con nadie. La app no envía nada a servidores nuestros ni de terceros.
+Con nadie. No tenemos servidores propios.
+
+Para actualizarse, la app consulta github.com y descarga de allí la versión nueva cuando lo pides. GitHub recibe entonces tu dirección de internet, como al visitar cualquier página, y la trata según su propia política de privacidad. La app no le envía nada más.
 
 ## Seguridad
 

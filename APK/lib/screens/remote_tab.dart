@@ -6,6 +6,7 @@ import '../theme.dart';
 import 'about.dart';
 import 'home_screen.dart';
 import 'sound_panel.dart';
+import 'update_card.dart';
 
 /// PC: reproductor, sonido, atajos de Windows, energía y la propia app.
 class SystemTab extends StatelessWidget {
@@ -178,6 +179,8 @@ class _SystemPaneState extends State<_SystemPane> {
         ),
       ),
       const SectionTitle('Esta app'),
+      const UpdateCard(),
+      const SizedBox(height: 10),
       Bento(
         onTap: home.shortcutsSheet,
         child: const Row(children: [

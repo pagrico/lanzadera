@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lanzadera_movil/api.dart';
 import 'package:lanzadera_movil/deck.dart';
 import 'package:lanzadera_movil/models.dart';
+import 'package:lanzadera_movil/updater.dart';
 
 void main() {
   final state = RemoteState.fromJson({
@@ -48,6 +49,29 @@ void main() {
     expect(d.pages.first.keys.length, deckSlots);
     expect(const DeckStep('power', 'shutdown').dangerous, isTrue);
     expect(const DeckStep('power', 'lock').dangerous, isFalse);
+  });
+
+  test('versiones', () {
+    expect(newerVersion('3.10.0', '3.9.1'), isTrue);
+    expect(newerVersion('v3.2.0', '3.2.0'), isFalse);
+    expect(newerVersion('3.2', '3.2.0'), isFalse);
+    expect(newerVersion('3.1.9', '3.2.0'), isFalse);
+  });
+
+  test('solo vale un APK del repositorio y con huella', () {
+    Map<String, dynamic> rel(String url, String digest, {bool pre = false}) => {
+          'tag_name': 'v3.3.0', 'prerelease': pre,
+          'assets': [
+            {'name': 'Lanzadera-movil.apk', 'size': 5, 'browser_download_url': url, 'digest': digest}
+          ],
+        };
+    const good = 'https://github.com/pagrico/lanzadera/releases/download/v3.3.0/Lanzadera-movil.apk';
+    final sha = 'sha256:${'a' * 64}';
+    expect(parseRelease(rel(good, sha))?.version, '3.3.0');
+    expect(parseRelease(rel('https://github.com/otro/x/releases/download/v1/Lanzadera-movil.apk', sha)), isNull);
+    expect(parseRelease(rel(good, 'null')), isNull);
+    expect(parseRelease(rel(good, sha, pre: true)), isNull);
+    expect(parseRelease({'tag_name': 'v3.3.0'}), isNull);
   });
 
   test('paquete para encender el PC', () {

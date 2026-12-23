@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../theme.dart';
 
-/// Política de privacidad. Es el mismo archivo que enlaza la ficha de Google Play.
+/// Política de privacidad, la misma que se lee en GitHub.
 Future<void> showPrivacy(BuildContext context) async {
   final text = await rootBundle.loadString('assets/privacidad.md');
   if (!context.mounted) return;

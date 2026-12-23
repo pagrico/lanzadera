@@ -16,9 +16,9 @@ En [**Releases**](https://github.com/pagrico/lanzadera/releases/latest):
 
 - **Instalar-Lanzadera.exe**: instalador normal, con accesos directos y desinstalador.
 - **Lanzadera-portable.exe**: la misma aplicación sin instalar; guarda sus datos en una carpeta junto al `.exe`.
-- **Lanzadera-movil.apk**: app para Android 7 o posterior. Está en la [versión 3.2.0](https://github.com/pagrico/lanzadera/releases/tag/v3.2.0), la última que se publica aquí: las siguientes llegarán por Google Play.
+- **Lanzadera-movil.apk**: app para Android 7 o posterior.
 
-En el PC no hay que volver aquí: las versiones nuevas se instalan con un botón, en Ajustes › Actualizaciones.
+Después no hay que volver aquí: las versiones nuevas se instalan con un botón. En el PC, en Ajustes › Actualizaciones; en el móvil, en PC › Esta app.
 
 > **Si tienes la app del móvil 1.3 o anterior**, desinstálala antes de instalar la 3.2 y vuelve a emparejar el móvil. Es solo esta vez: la app nueva va firmada con otra clave.
 
@@ -70,10 +70,10 @@ Los ejecutables quedan en `Lanzadera-PC/dist`. La interfaz se edita en `Lanzader
 ```sh
 cd APK
 flutter pub get
-flutter build apk --release
+flutter build apk --release --target-platform android-arm,android-arm64
 ```
 
-Sin una clave propia en `APK/android/key.properties`, el APK sale con la firma de pruebas y no se puede instalar encima del publicado. El archivo para Google Play se genera con `APK/compilar-movil.bat`.
+Sin una clave propia en `APK/android/key.properties`, el APK sale con la firma de pruebas y no se puede instalar encima del publicado.
 
 ## Avisos
 
